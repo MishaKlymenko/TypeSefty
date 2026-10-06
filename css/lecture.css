@@ -591,8 +591,37 @@ pre.code {
 .check h3 { margin: 0 0 0.25rem; font-family: var(--serif); font-size: 1.15rem; font-weight: 560; }
 .check p { margin: 0; color: var(--muted); }
 
+.essay ol.lab-points {
+  margin: 0.85rem 0 0;
+  padding-left: 1.25rem;
+  columns: 2;
+  column-gap: 1.5rem;
+  color: var(--muted);
+}
+
+.essay ol.lab-points li { break-inside: avoid; margin: 0 0 0.45rem; }
+
+@media (max-width: 900px) {
+  .essay ol.lab-points { columns: 1; }
+}
 .sources { margin-top: 1rem; color: var(--faint); font-size: 0.85rem; }
 .sources a { color: var(--sky); }
+
+a.cta {
+  display: inline-block;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--brass);
+  border-radius: 999px;
+  color: var(--brass);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+a.cta:hover {
+  background: var(--brass-dim);
+}
 
 .deck-bar {
   border-top: 1px solid var(--line);

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 2. Пам’ять і типізація — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 2</h1>
+    <div class="rule"></div>
+    <p class="audience">Пам’ять і типізація в C#, Java та TypeScript. Матеріал — блок «Пам’ять» лекції 2.</p>
+    <div class="meta-row">
+      <span class="chip java">Java</span>
+      <span class="chip cs">C#</span>
+      <span class="chip ts">TypeScript</span>
+    </div>
+
+    <nav class="toc" aria-label="Зміст">
+      <ul class="toc-row">
+        <li><a href="#meta">Мета</a></li>
+        <li><a href="#tools">Інструменти</a></li>
+        <li><a href="#rules">Правила</a></li>
+        <li><a href="#report">Питання</a></li>
+      </ul>
+      <ul class="toc-row">
+        <li><a href="#task-1">1 · запис</a></li>
+        <li><a href="#task-2">2 · розмір</a></li>
+        <li><a href="#task-3">3 · GC</a></li>
+        <li><a href="#task-4">4 · витік</a></li>
+        <li><a href="#task-5">5 · типи</a></li>
+      </ul>
+    </nav>
+
+    <h2 id="meta">Мета</h2>
+    <p>Зрозуміти, як працюють пам’ять і система типів у CLR, JVM та V8, розв’язавши п’ять невеликих практичних задач. Кожне завдання — <b>окрема консольна програма / один файл (50–150 рядків на мову)</b>, яка запускається за хвилини, виводить числа й дозволяє їх пояснити. Жодних великих застосунків, фреймворків і баз даних.</p>
+
+    <h2 id="tools">Інструменти</h2>
+    <p>.NET 8+, Java 21+, Node.js 20+, TypeScript 5+ (<code>strict</code>). Для вимірювань достатньо: <code>GC.GetAllocatedBytesForCurrentThread()</code> / <code>GC.CollectionCount()</code>, <code>Runtime.totalMemory()</code> + <code>-Xlog:gc</code>, <code>process.memoryUsage()</code> + <code>node --trace-gc</code>. Для «заглянути всередину»: <code>ildasm</code>/ILSpy, <code>javap -c</code>, JOL (одна бібліотека), Heap Snapshot у Chrome DevTools (<code>node --inspect</code>).</p>
+
+    <h2 id="rules">Правила виконання</h2>
+    <ul>
+      <li>Кожне завдання — у трьох мовах, якщо не сказано інше. Реалізація прикладної частини невелика; основна робота — <b>вимірювання та пояснення</b>.</li>
+      <li>Дані генеруються в самій програмі (цикли, <code>Random</code> із фіксованим seed). Нічого не завантажується.</li>
+      <li>У звіті для кожного завдання: таблиця «було → стало», 1–2 фрагменти IL/байт-коду/лога, висновок «чому так».</li>
+    </ul>
+
+    <article class="task" id="task-1">
+      <h3>Завдання 1. Скільки «коштує» запис: struct vs class vs boxing</h3>
+      <h4>Задача</h4>
+      <p>Є 1 млн точок <code>(x, y, z)</code> типу <code>double</code>. Потрібно обчислити суму відстаней від кожної точки до початку координат і середнє значення.</p>
+      <h4>Що зробити</h4>
+      <ol>
+        <li>Реалізувати чотири варіанти зберігання точок:
+          <ul>
+            <li>масив об’єктів (<code>class</code> / клас Java / клас TS);</li>
+            <li>масив значень (<code>struct</code> у C#; у Java — три паралельні <code>double[]</code>; у TS — один <code>Float64Array</code> розміром <code>3 × N</code>);</li>
+            <li><code>List&lt;object&gt;</code> / <code>List&lt;Object&gt;</code> / <code>any[]</code>, куди значення додаються через boxing (де застосовно);</li>
+            <li>колекція з узагальненням <code>List&lt;Point&gt;</code> (struct) проти <code>List&lt;Object&gt;</code>.</li>
+          </ul>
+        </li>
+        <li>Для кожного варіанта виміряти: час, <b>байти алокацій</b>, кількість колекцій GC.</li>
+        <li>У C# знайти в IL інструкцію <code>box</code>; у Java — виклик <code>Double.valueOf</code> / <code>Integer.valueOf</code> у <code>javap -c</code> для коду з автобоксингом.</li>
+      </ol>
+      <p class="lang-label pseudo">Псевдокод</p>
+      <pre class="code">КОНСТАНТА N = 1_000_000
+random = Random(seed = 42)                 // фіксований seed, щоб результати відтворювались
+
+// ---------- Обгортка для вимірювань (спільна для всіх завдань) ----------
+ФУНКЦІЯ виміряти(назва, дія):
+    примусовий_GC()                         // чиста точка відліку
+    байти0 = алоковано_байтів_потоком()     // C#: GC.GetAllocatedBytesForCurrentThread()
+    колекції0 = кількість_колекцій_GC()
+    t0 = поточний_час()
+    результат = дія()
+    t1 = поточний_час()
+    ДРУКУВАТИ назва, (t1 - t0), (алоковано_байтів_потоком() - байти0),
+              (кількість_колекцій_GC() - колекції0), результат
+
+// ---------- Варіант 1: масив об'єктів (class) ----------
+КЛАС Point { x, y, z }                      // тип-посилання: кожен екземпляр на купі
+ФУНКЦІЯ варіант_клас():
+    points = новий масив посилань довжиною N
+    ДЛЯ i ВІД 0 ДО N-1:
+        points[i] = НОВИЙ Point(random.next(), random.next(), random.next())  // N алокацій
+    сума = 0
+    ДЛЯ КОЖНОГО p З points:
+        сума += sqrt(p.x*p.x + p.y*p.y + p.z*p.z)
+    ПОВЕРНУТИ сума / N
+
+// ---------- Варіант 2: значення (struct / паралельні масиви / Float64Array) ----------
+СТРУКТУРА PointVal { x, y, z }              // тип-значення: лежить усередині масиву
+ФУНКЦІЯ варіант_значення():
+    points = новий масив PointVal довжиною N        // ОДНА алокація на всі дані
+    // TS: data = new Float64Array(3 * N); x = data[3*i], y = data[3*i+1], ...
+    // Java: double[] xs, ys, zs = нові масиви довжиною N
+    ДЛЯ i ВІД 0 ДО N-1: points[i] = PointVal(random.next(), random.next(), random.next())
+    ... той самий підрахунок суми ...
+
+// ---------- Варіант 3: boxing ----------
+ФУНКЦІЯ варіант_boxing():
+    список = новий List&lt;object&gt;()                    // Java: List&lt;Object&gt;, TS: any[]
+    ДЛЯ i ВІД 0 ДО N-1:
+        список.add(random.next())                    // double -&gt; object: ТУТ відбувається boxing
+    сума = 0
+    ДЛЯ КОЖНОГО v З список: сума += (double) v       // unboxing
+    ПОВЕРНУТИ сума / N
+
+// ---------- Основна програма ----------
+виміряти("клас", варіант_клас)
+виміряти("значення", варіант_значення)
+виміряти("boxing", варіант_boxing)
+// Далі: знайти box / valueOf в IL (ILSpy) або javap -c та вставити фрагмент у звіт</pre>
+      <h4>Приймання</h4>
+      <p>Таблиця з 4+ варіантів; найкращий варіант алокує щонайменше у 10 разів менше за найгірший.</p>
+      <h4>Пояснити</h4>
+      <p>Що лежить у стеку, а що на купі; чому <code>struct</code> у масиві розташований «в один шматок»; чому <code>Integer a = 1000, b = 1000; a == b</code> дає <code>false</code>, а для 100 — <code>true</code> (кеш <code>Integer</code>); навіщо в V8 існують Smi та <code>HeapNumber</code>.</p>
+    </article>
+
+    <article class="task" id="task-2">
+      <h3>Завдання 2. Калькулятор розміру об’єкта та «схуднення» класу</h3>
+      <h4>Задача</h4>
+      <p>Клас <code>User { long id; byte age; bool isPremium; int countryCode; long lastLogin; double balance; string email }</code>. Потрібно зрозуміти, скільки реально займають 1 млн таких об’єктів, і зменшити споживання пам’яті.</p>
+      <h4>Що зробити</h4>
+      <ol>
+        <li>Теоретично порахувати розмір одного об’єкта (заголовок, поля, вирівнювання, посилання) та порівняти з вимірюванням:
+          <ul>
+            <li>Java: JOL (<code>ClassLayout.parseClass(User.class).toPrintable()</code>);</li>
+            <li>C#: <code>Unsafe.SizeOf&lt;T&gt;()</code> для <code>struct</code>, різниця <code>GC.GetTotalMemory(true)</code> до/після для <code>class</code>;</li>
+            <li>TS: різниця <code>process.memoryUsage().heapUsed</code> до/після створення 1 млн об’єктів.</li>
+          </ul>
+        </li>
+        <li>Перевпорядкувати поля та змінити типи (наприклад, <code>countryCode</code> → <code>short</code>, <code>age + isPremium</code> → один байт із прапорцем) так, щоб розмір зменшився. Для C# показати вплив <code>[StructLayout(LayoutKind.Auto/Sequential)]</code>.</li>
+        <li>Реалізувати альтернативу «структура масивів» (окремий масив на кожне поле) і порівняти сумарний розмір для 1 млн користувачів.</li>
+        <li><b>TS-спостереження:</b> створити 1 млн об’єктів двома способами — однаковий порядок ініціалізації полів і різний; порівняти пам’ять та швидкість доступу (hidden classes).</li>
+      </ol>
+      <p class="lang-label pseudo">Псевдокод</p>
+      <pre class="code">// ---------- Крок 1: теоретичний розрахунок (вручну або функцією) ----------
+ФУНКЦІЯ розмір_об_єкта(поля, розмір_заголовка, вирівнювання = 8):
+    зміщення = розмір_заголовка                       // ~12-16 байтів: mark word + вказівник на тип
+    ДЛЯ КОЖНОГО поле З поля:
+        вирівняти зміщення до кратного розміру поля   // padding
+        зміщення += розмір(поле)
+    вирівняти зміщення до кратного вирівнювання       // padding наприкінці об'єкта
+    ПОВЕРНУТИ зміщення
+
+// приклад: User: long(8) byte(1) bool(1) int(4) long(8) double(8) ref(4 або 8)
+
+// ---------- Крок 2: вимірювання "до / після" ----------
+ФУНКЦІЯ виміряти_пам_ять(створити_N_об_єктів):
+    примусовий_GC();  до = використана_пам_ять()      // GC.GetTotalMemory(true) / heapUsed
+    масив = створити_N_об_єктів(1_000_000)
+    примусовий_GC();  після = використана_пам_ять()
+    ПОВЕРНУТИ (після - до) / 1_000_000                // байтів на об'єкт
+    // важливо: тримати посилання на масив, щоб GC його не прибрав до вимірювання
+
+// ---------- Крок 3: "схуднення" класу ----------
+КЛАС UserCompact:
+    long   id
+    long   lastLogin
+    double balance
+    int    emailIndex               // замість рядка: індекс у спільній таблиці рядків
+    short  countryCode              // замість int
+    byte   flags                    // біт 0 = isPremium; біти 1.. = інше
+    byte   age                      // поля впорядковані від більших до менших -&gt; менше padding
+
+// ---------- Крок 4: структура масивів (SoA) ----------
+КЛАС UserTable:
+    ids         = long[N]
+    lastLogins  = long[N]
+    balances    = double[N]
+    countries   = short[N]
+    flags       = byte[N]
+    ages        = byte[N]
+    ФУНКЦІЯ add(i, дані): ids[i] = ...; countries[i] = ...; ...
+    ФУНКЦІЯ середній_баланс(країна):
+        сума = 0; кількість = 0
+        ДЛЯ i ВІД 0 ДО N-1:
+            ЯКЩО countries[i] == країна: сума += balances[i]; кількість++
+        ПОВЕРНУТИ сума / кількість
+
+// ---------- Крок 4 (TS): hidden classes ----------
+ФУНКЦІЯ створити_однаково():  ПОВТОРИТИ N РАЗІВ: o = {}; o.a = 1; o.b = 2; o.c = 3
+ФУНКЦІЯ створити_по_різному(): ПОВТОРИТИ N РАЗІВ:
+                                   ЯКЩО випадково: o = {a:1, b:2} ІНАКШЕ o = {b:2, a:1}
+// порівняти пам'ять та час доступу до o.a</pre>
+      <h4>Приймання</h4>
+      <p>Розбіжність між теорією та вимірюванням пояснена; оптимізований варіант займає ≤ 50% від початкового (без урахування <code>email</code>).</p>
+      <h4>Пояснити</h4>
+      <p>Заголовок об’єкта, вирівнювання (padding), compressed oops, чому масив об’єктів = масив <i>посилань</i>, а масив <code>struct</code> — масив значень.</p>
+    </article>
+
+    <article class="task" id="task-3">
+      <h3>Завдання 3. Мініспостерігач GC: короткоживучі, довгоживучі та «кеш»</h3>
+      <h4>Задача</h4>
+      <p>Скласти уявлення про поведінку GC на трьох типових патернах і зробити простий кеш зі слабкими посиланнями.</p>
+      <h4>Що зробити</h4>
+      <ol>
+        <li>Написати генератор навантаження з трьома режимами (кожен запускається 5–10 с):
+          <ul>
+            <li><b>A:</b> створюються й одразу відкидаються малі об’єкти;</li>
+            <li><b>B:</b> усі об’єкти зберігаються в списку (ростуть безперервно, до заданого ліміту);</li>
+            <li><b>C:</b> об’єкти живуть «деякий час» (кільцевий буфер із 100 000 останніх).</li>
+          </ul>
+        </li>
+        <li>Для кожного режиму зібрати: кількість колекцій по поколіннях / типах (<code>GC.CollectionCount(0..2)</code>; логи <code>-Xlog:gc</code>; <code>node --trace-gc</code>), сумарний час пауз, пікову пам’ять. Оформити таблицею; поясніть, чому режим C — найдорожчий.</li>
+        <li>Реалізувати <b>мінікеш</b> на ≤ 40 рядків: <code>Dictionary&lt;string, WeakReference&lt;byte[]&gt;&gt;</code> / <code>WeakHashMap</code> (та <code>SoftReference</code>) / <code>Map&lt;string, WeakRef&lt;…&gt;&gt;</code>. Заповнити 500 МБ буферів, викликати GC (<code>GC.Collect()</code>, <code>System.gc()</code>, <code>node --expose-gc</code> → <code>global.gc()</code>) та показати, скільки записів «вижило».</li>
+        <li>Змінити один параметр GC (наприклад, <code>-Xmx</code>, <code>-XX:+UseSerialGC</code> vs <code>-XX:+UseG1GC</code>, <code>GCSettings.LatencyMode</code>/Server vs Workstation, <code>--max-semi-space-size</code>) та зафіксувати зміну в таблиці.</li>
+      </ol>
+      <p class="lang-label pseudo">Псевдокод</p>
+      <pre class="code">// ---------- Генератор навантаження: три режими ----------
+ФУНКЦІЯ режим_A(тривалість):                          // коротке життя
+    поки не минув час(тривалість):
+        тимчасовий = новий об'єкт(розмір ~ 100 байтів)  // одразу стає сміттям
+
+ФУНКЦІЯ режим_B(тривалість, ліміт):                   // довге життя
+    список = []
+    поки не минув час(тривалість) І список.довжина &lt; ліміт:
+        список.add(новий об'єкт(~100 байтів))          // усе залишається досяжним
+
+ФУНКЦІЯ режим_C(тривалість):                          // середнє життя
+    буфер = масив з 100_000 посилань;  i = 0
+    поки не минув час(тривалість):
+        буфер[i % 100_000] = новий об'єкт(~100 байтів) // старий об'єкт стає сміттям лише через 100k кроків
+        i++
+
+// ---------- Збір статистики ----------
+ФУНКЦІЯ запустити(режим):
+    до = знімок(колекції_gen0, gen1, gen2, час_пауз, пам'ять)
+    режим(тривалість = 8 секунд)
+    після = знімок(...)
+    ДРУКУВАТИ різниця(після, до)
+
+// ---------- Мінікеш зі слабкими посиланнями ----------
+КЛАС WeakCache:
+    словник: ключ -&gt; слабке_посилання(буфер)          // WeakReference / WeakHashMap / WeakRef
+
+    ФУНКЦІЯ put(ключ, буфер):  словник[ключ] = слабке_посилання(буфер)
+    ФУНКЦІЯ get(ключ):
+        ref = словник[ключ]
+        ЯКЩО ref відсутнє: ПОВЕРНУТИ null
+        значення = ref.спробувати_отримати()           // може бути null, якщо GC вже зібрав об'єкт
+        ПОВЕРНУТИ значення
+
+// ---------- Експеримент ----------
+кеш = новий WeakCache()
+ДЛЯ i ВІД 0 ДО 500:
+    кеш.put("k" + i, новий байтовий_масив(1 МБ))      // сильного посилання ніде немає
+ДРУКУВАТИ скільки_живих(кеш)                          // до GC
+примусовий_GC()
+ДРУКУВАТИ скільки_живих(кеш)                          // після GC: значно менше
+// Додатково: повторити із SoftReference (Java) і порівняти</pre>
+      <h4>Приймання</h4>
+      <p>Таблиця 3 режими × 3 мови з числами; кеш доводить зникнення записів; описано вплив одного параметра GC.</p>
+      <h4>Пояснити</h4>
+      <p>Що таке корені (GC roots) і досяжність; гіпотеза поколінь; чому слабкі посилання не гарантують «кешування»; чому <code>GC.Collect()</code> у продакшені майже завжди погана ідея.</p>
+    </article>
+
+    <article class="task" id="task-4">
+      <h3>Завдання 4. Знайди витік: 4 дефекти в маленькій програмі</h3>
+      <h4>Задача</h4>
+      <p>Викладач видає <b>один файл (~60 рядків на мову)</b> — «сервіс», який у циклі імітує обробку запитів і має <b>4 типових витоки</b>:</p>
+      <ol>
+        <li>статична колекція/кеш, що тільки росте;</li>
+        <li>підписка на подію без відписки (<code>event</code> / listener / <code>EventEmitter</code>);</li>
+        <li>замикання або лямбда, що утримує великий буфер;</li>
+        <li>не закритий ресурс (потік/файл/таймер).</li>
+      </ol>
+      <p><i>Якщо файл не видано:</i> студент сам пише такі 4 дефекти — це теж зараховується, але вони мають бути відтворювані.</p>
+      <h4>Що зробити</h4>
+      <ol>
+        <li>Запустити програму й зафіксувати ріст пам’яті (таблиця: час → використана пам’ять після примусового GC).</li>
+        <li>Знайти кожен витік за <b>двома heap-знімками</b> (VisualVM/MAT, <code>dotnet-gcdump</code> + PerfView/Visual Studio, Chrome DevTools) та записати <i>retention path</i>.</li>
+        <li>Виправити, показавши, що пам’ять після GC стабілізується (≤ 5% приросту між першим і останнім виміром).</li>
+        <li>Написати власний клас <code>ManagedResource</code> (≤ 40 рядків): безпечний повторний виклик <code>Dispose</code>/<code>close</code>, заборона використання після закриття, <code>using</code>/<code>try-with-resources</code>/<code>using</code> (TS 5.2, <code>Symbol.dispose</code>). Додати 3 юніт-тести.</li>
+        <li><b>Детектор витоків (додатково):</b> якщо об’єкт зібрано без явного закриття — вивести попередження (<code>~Finalizer</code> + <code>GC.SuppressFinalize</code> / <code>Cleaner</code> / <code>FinalizationRegistry</code>).</li>
+      </ol>
+      <p class="lang-label pseudo">Псевдокод</p>
+      <pre class="code">// ---------- Приклад "сервісу" з 4 витоками (студент знаходить їх сам) ----------
+СТАТИЧНЕ cache = новий список()                        // (1) росте і ніколи не очищується
+КЛАС EventSource:
+    handlers = []
+    ФУНКЦІЯ subscribe(h): handlers.add(h)              // (2) відписки немає
+
+ФУНКЦІЯ обробити_запит(id):
+    буфер = новий байтовий_масив(100 КБ)
+    cache.add(буфер)                                   // (1) витік: утримується назавжди
+    джерело.subscribe(подія -&gt; друкувати(id))          // (2) кожен запит додає обробник
+    затримане = () -&gt; буфер.довжина                    // (3) замикання утримує буфер, якщо його зберегти
+    збережені_дії.add(затримане)
+    потік = відкрити_файл("temp.dat")                  // (4) ніде не закривається
+
+ПОВТОРИТИ 10_000 РАЗІВ: обробити_запит(i)
+
+// ---------- Алгоритм діагностики ----------
+1. примусовий_GC();  знімок_1 = heap_snapshot()
+2. виконати 1000 запитів
+3. примусовий_GC();  знімок_2 = heap_snapshot()
+4. ДЛЯ КОЖНОГО тип З порівняння(знімок_2, знімок_1) відсортувати за приростом:
+       ВИВЕСТИ тип, приріст_кількості, приріст_байтів
+5. Для найбільшого типу: переглянути retention path
+       (корінь -&gt; ... -&gt; об'єкт) і знайти, ХТО його утримує
+
+// ---------- ManagedResource ----------
+КЛАС ManagedResource:
+    закритий = false
+    дескриптор = відкрити_ресурс()
+
+    ФУНКЦІЯ read():
+        ЯКЩО закритий: ВИКИНУТИ ПОМИЛКУ "об'єкт уже закрито"   // ObjectDisposedException / IllegalStateException
+        ПОВЕРНУТИ дескриптор.читати()
+
+    ФУНКЦІЯ close():                                    // Dispose() / close() / [Symbol.dispose]
+        ЯКЩО закритий: ПОВЕРНУТИ                        // повторний виклик безпечний
+        дескриптор.звільнити()
+        закритий = true
+        // C#: GC.SuppressFinalize(this)
+
+// Використання (гарантоване закриття):
+//   C#:   using (var r = new ManagedResource()) { r.read(); }
+//   Java: try (var r = new ManagedResource()) { r.read(); }
+//   TS:   using r = new ManagedResource();  r.read();
+
+// ---------- Бонус: детектор витоків ----------
+ПРИ СТВОРЕННІ ресурсу: зберегти stack_trace_створення
+ЯКЩО GC збирає ресурс І закритий == false:              // finalizer / Cleaner / FinalizationRegistry
+    ДРУКУВАТИ "УВАГА: ресурс не було закрито! Створено тут:", stack_trace_створення</pre>
+      <h4>Приймання</h4>
+      <p>Для кожного дефекту — симптом, retention path, причина, виправлення.</p>
+      <h4>Пояснити</h4>
+      <p>Чому GC не прибирає «досяжні, але непотрібні» об’єкти; різниця між керованою пам’яттю й ресурсами ОС; чому фіналізатор — не заміна <code>Dispose</code>.</p>
+    </article>
+
+    <article class="task" id="task-5">
+      <h3>Завдання 5. Типи в дії: міні-шина подій і лабораторія типових парадоксів</h3>
+      <h4>Задача</h4>
+      <p>Дві невеликі частини: (А) серія коротких експериментів із системами типів; (Б) типобезпечна міні-шина подій.</p>
+      <h4>Частина А. Експерименти (по 10–20 рядків)</h4>
+      <ol>
+        <li><b>Reified vs erasure:</b> вивести <code>list1.getClass() == list2.getClass()</code> для <code>List&lt;String&gt;</code> / <code>List&lt;Integer&gt;</code> у Java; <code>typeof(List&lt;int&gt;) == typeof(List&lt;string&gt;)</code> у C#; показати, що в TS жодної інформації про <code>T</code> у runtime немає. У Java спробувати <code>new T[]</code> та <code>instanceof List&lt;String&gt;</code>; у C# — <code>new T()</code> із обмеженням <code>where T : new()</code>.</li>
+        <li><b>Коваріантність масивів:</b> присвоїти <code>Dog[]</code> змінній <code>Animal[]</code> й записати <code>Cat</code>: Java → <code>ArrayStoreException</code>, C# → <code>ArrayTypeMismatchException</code>, TS → компілюється й працює. Пояснити чому.</li>
+        <li><b>Варіантність:</b> C# — <code>IEnumerable&lt;out T&gt;</code> vs <code>List&lt;T&gt;</code>; Java — <code>List&lt;? extends Animal&gt;</code> не дозволяє <code>add</code>; TS — <code>strictFunctionTypes</code> і різниця між методом та властивістю-функцією.</li>
+        <li><b>Структурна типізація TS:</b> два незалежні класи з однаковою формою взаємозамінні; створити <i>branded type</i> (<code>UserId</code>, <code>OrderId</code>) і показати, що їх більше не можна переплутати.</li>
+      </ol>
+      <h4>Частина Б. <code>TypedEventBus</code> (≤ 100 рядків на мову)</h4>
+      <ul>
+        <li><code>subscribe&lt;T&gt;(eventType, handler)</code> / <code>publish(event)</code>; обробник базового типу події приймає також похідні.</li>
+        <li>C#: дженерики + <code>in</code>-варіантність (<code>IHandler&lt;in TEvent&gt;</code>), ключ — <code>typeof(T)</code>.</li>
+        <li>Java: ключ — <code>Class&lt;T&gt;</code> (type token), параметр обробника <code>Consumer&lt;? super T&gt;</code>.</li>
+        <li>TS: дискримінантні об’єднання або <code>EventMap</code> (<code>keyof</code>), типобезпечний <code>subscribe&lt;K extends keyof EventMap&gt;</code>.</li>
+        <li><b>Compile-fail тести (мінімум 4):</b> публікація події неправильного типу; обробник із невідповідним параметром; використання <code>OrderId</code> замість <code>UserId</code>; запис <code>Cat</code> у <code>List&lt;? extends Animal&gt;</code>. Для кожного — виведення помилки компілятора в звіті.</li>
+      </ul>
+      <p class="lang-label pseudo">Псевдокод</p>
+      <pre class="code">// ---------- Частина А: експерименти ----------
+// А1. Reified vs erasure
+a = новий List&lt;String&gt;();  b = новий List&lt;Integer&gt;()
+ДРУКУВАТИ тип_під_час_виконання(a) == тип_під_час_виконання(b)
+   // Java: getClass() == getClass()  -&gt; true (erasure)
+   // C#:   typeof(List&lt;string&gt;) == typeof(List&lt;int&gt;) -&gt; false (reified)
+   // TS:   інформації про T у runtime немає взагалі
+
+// А2. Коваріантність масивів
+собаки = новий масив Dog[3]
+тварини = собаки                                  // дозволено компілятором (коваріантність масивів)
+ПОВІДОМЛЕННЯ спробувати: тварини[0] = новий Cat() // Java: ArrayStoreException; C#: ArrayTypeMismatchException
+                                                  // TS: компілюється й "працює" -&gt; підтипи не перевіряються в runtime
+
+// А3. Branded type (TS-версія; у C#/Java - record struct / record)
+ТИП UserId  = число З МІТКОЮ "UserId"
+ТИП OrderId = число З МІТКОЮ "OrderId"
+ФУНКЦІЯ знайти_користувача(id: UserId)
+знайти_користувача(orderId)                       // ПОВИННО не компілюватись
+
+// ---------- Частина Б: TypedEventBus ----------
+ІНТЕРФЕЙС Event
+КЛАС UserCreated EXTENDS Event { userId }
+КЛАС OrderPlaced EXTENDS Event { orderId, сума }
+
+КЛАС EventBus:
+    обробники: словник ТипПодії -&gt; список обробників
+
+    ФУНКЦІЯ subscribe&lt;T EXTENDS Event&gt;(типПодії: Тип&lt;T&gt;, обробник: функція(T)):
+        обробники[типПодії].add(обробник)
+        // C#: IHandler&lt;in T&gt;;  Java: Class&lt;T&gt;, Consumer&lt;? super T&gt;;  TS: ключ keyof EventMap
+
+    ФУНКЦІЯ publish&lt;T EXTENDS Event&gt;(подія: T):
+        ДЛЯ КОЖНОГО (тип, список) З обробники:
+            ЯКЩО подія є екземпляром типу:        // обробники базового типу теж отримають подію
+                ДЛЯ КОЖНОГО h З список: h(подія)
+
+// Використання
+bus.subscribe(UserCreated, e -&gt; друкувати(e.userId))
+bus.subscribe(Event,       e -&gt; логувати(e))      // отримує ВСІ події (підтипи)
+bus.publish(новий UserCreated(5))                 // OK
+bus.publish("рядок")                              // ПОМИЛКА КОМПІЛЯЦІЇ
+bus.subscribe(UserCreated, (OrderPlaced e) -&gt; ...) // ПОМИЛКА КОМПІЛЯЦІЇ
+
+// ---------- Для TS (EventMap) ----------
+ТИП EventMap = { "userCreated": {userId: number}, "orderPlaced": {orderId: number, sum: number} }
+subscribe&lt;K ЩО Є КЛЮЧЕМ EventMap&gt;(назва: K, обробник: функція(EventMap[K]))
+publish  &lt;K ЩО Є КЛЮЧЕМ EventMap&gt;(назва: K, дані: EventMap[K])</pre>
+      <h4>Приймання</h4>
+      <p>Усі експерименти мають результат і пояснення; compile-fail сценарії справді не компілюються; у TS немає <code>any</code>.</p>
+      <h4>Пояснити</h4>
+      <p>Що саме лишається в байт-коді/IL після компіляції дженеріків (<code>javap -v</code>, ILSpy); принцип підстановки Ліскоу; номінальна vs структурна типізація; де TS «не надійний» (unsound).</p>
+    </article>
+
+    <h2 id="report">Контрольні питання</h2>
+    <ol>
+      <li>Де в IL/байт-коді з’являється boxing? Як його уникнути?</li>
+      <li>Чому порядок полів впливає на розмір об’єкта?</li>
+      <li>Чому «середньоживучі» об’єкти найгірші для поколінного GC?</li>
+      <li>Чому не можна покладатися на фіналізатор для звільнення ресурсів?</li>
+      <li>Як type erasure впливає на <code>instanceof</code>, створення масивів і перевантаження методів?</li>
+      <li>Поясніть PECS та чому <code>List&lt;Dog&gt;</code> не є підтипом <code>List&lt;Animal&gt;</code>.</li>
+      <li>Наведіть по одному прикладу unsoundness у C#, Java та TypeScript.</li>
+    </ol>
+    <p><a href="lecture-02.html">Лекція 2</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

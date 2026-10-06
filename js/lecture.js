@@ -306,7 +306,12 @@
       player: brandIdPlayer(),
     },
     {
-      group: "Практика",
+      group: "Лабораторні",
+      title: "Робота 2",
+      kind: "lab",
+    },
+    {
+      group: "Висновки",
       title: "Висновки",
       kind: "close",
     },
@@ -2549,6 +2554,7 @@ function esc(value) {
     if (slide.kind === "poly") return polySlide();
     if (slide.kind === "nrtlead") return nrtLeadSlide();
     if (slide.kind === "close") return closeSlide();
+    if (slide.kind === "lab") return labSlide();
     if (slide.kind === "memsafe") return memSafeSlide();
     if (slide.kind === "memlangs") return memLangsSlide();
     return `
@@ -2912,6 +2918,7 @@ apply(settings.maxRetries(), settings.name());`,
             <tr><td>Відсутнє значення</td><td>Чому client.Address.City падає на одній із двох крапок і чим Address? відрізняється від перевірки в CLR.</td></tr>
             <tr><td>Межа процесу</td><td>Чому as і примітив у мапері тихо псують дані і хто обирає клас із JSON.</td></tr>
             <tr><td>Практика</td><td>Три задачі на Java, C# і TypeScript: внутрішній список із геттера, нуль замість «немає», UserId із сирого числа. У кожній мові є поломка і виправлення.</td></tr>
+            <tr><td>Лабораторна</td><td>П’ять практичних задач про пам’ять і типізацію в CLR, JVM та V8. Кожне виконують Java, C# і TypeScript.</td></tr>
           </tbody>
         </table>
       </div>`;
@@ -3163,6 +3170,25 @@ apply(settings.maxRetries(), settings.name());`,
           <p>Без прапорця <code>null</code> і <code>undefined</code> майже зникають із перевірок, тож результат <code>find</code> можна читати так, ніби елемент точно знайдено. З прапорцем вони стають окремими типами, і читання без звуження — помилка компіляції. У згенерованому JavaScript цієї заборони вже немає: анотацію викинуто.</p>
         </article>
       </div>`;
+  }
+
+  function labSlide() {
+    return `
+      <p class="kicker">Лабораторна робота 2</p>
+      <h2>Пам’ять і типізація</h2>
+      <div class="lede">
+        <p>П’ять консольних задач про пам’ять і систему типів у CLR, JVM та V8. Кожне завдання — окрема програма на Java, C# і TypeScript: вимірювання, пояснення, фрагмент IL або байт-коду.</p>
+      </div>
+      <div class="essay">
+        <ol class="lab-points">
+          <li>Скільки «коштує» запис: struct vs class vs boxing</li>
+          <li>Калькулятор розміру об’єкта та «схуднення» класу</li>
+          <li>Мініспостерігач GC: короткоживучі, довгоживучі та кеш</li>
+          <li>Знайди витік: чотири дефекти в маленькій програмі</li>
+          <li>Типи в дії: міні-шина подій і парадокси типів</li>
+        </ol>
+      </div>
+      <p style="margin-top:1.1rem"><a class="cta" href="lab-02.html">Відкрити лабораторну роботу</a></p>`;
   }
 
   function closeSlide() {
