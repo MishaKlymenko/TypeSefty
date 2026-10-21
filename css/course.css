@@ -338,3 +338,4 @@ pre.code {
 .lang-label.pseudo { color: var(--faint); }
 .lang-label.except { color: var(--java); }
 .lang-label.ok { color: var(--ts); }
+.lang-label.ts { color: var(--ts); }

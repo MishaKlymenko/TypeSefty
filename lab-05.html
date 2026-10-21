@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 5. Перевірка JSON — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 5</h1>
+    <div class="rule"></div>
+    <p class="audience">Рядок JSON зі списком завдань стає <code>Todo[]</code>. Форма як у <a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a>.</p>
+    <div class="meta-row">
+      <span class="chip ts">TypeScript</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — один об’єкт. Зафіксуйте чотири обов’язкові поля і тип кожного значення.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — масив таких об’єктів. Скопіюйте звідси два елементи в рядок для розбору.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — теж масив, але в елемента є <code>body</code> і немає <code>completed</code>. Порівняйте з завданням: ця форма для <code>Todo</code> не підходить.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos">/todos</a> — довгий список без фільтра. Переконайтесь, що кожен елемент усе одно має ті самі чотири поля.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Відкрийте список: <a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a>. Це вже не один об’єкт, а масив завдань із тими самими полями, що в типі <code>Todo</code>. Скопіюйте два елементи цього масиву в рядок у файлі <code>src/parse.ts</code>. API тут ще не викликайте: працюєте зі скопійованим рядком.</p>
+    <p><code>JSON.parse</code> повертає значення, якому компілятор не довіряє. Одразу запишіть результат у змінну типу <code>unknown</code>. Поля читайте лише після перевірки.</p>
+    <ol>
+      <li>Напишіть <code>isTodo</code>. Функція приймає <code>unknown</code> і повертає <code>true</code> лише тоді, коли значення є об’єктом, не <code>null</code>, <code>userId</code> і <code>id</code> — числа, <code>title</code> — рядок, <code>completed</code> — саме <code>true</code> або <code>false</code>. У типі результату напишіть <code>value is Todo</code>, щоб після <code>if (isTodo(value))</code> компілятор бачив <code>Todo</code>.</li>
+      <li>Напишіть <code>isTodoList</code>. Вона перевіряє, що <code>unknown</code> є масивом, і викликає <code>isTodo</code> для кожного елемента.</li>
+      <li>Створіть тип результату з двох варіантів. Успіх: <code>{ ok: true; todos: Todo[] }</code>. Невдача: <code>{ ok: false; reason: string }</code>.</li>
+      <li>Напишіть <code>parseTodos</code>. Вона приймає рядок. Якщо текст не є JSON, поверніть <code>ok: false</code> і причину <code>це не JSON</code>. Якщо форма не збіглася з <code>Todo[]</code>, поверніть <code>ok: false</code> і причину <code>не та форма</code>. Якщо перевірка пройшла, поверніть <code>ok: true</code> і масив <code>Todo</code>.</li>
+    </ol>
+    <p>Викличте <code>parseTodos</code> двічі: на скопійованому рядку з API і на рядку <code>[{"title":"лише заголовок"}]</code>. Перший виклик дає список завдань. Другий дає причину, бо в елементі немає решти полів.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label pseudo">parse.ts</p>
+    <pre class="code">ТИП ParseResult =
+    АБО { ok: істина, todos: список Todo }
+    АБО { ok: хиба, reason: рядок }
+
+ЗРАЗОК = рядок JSON, масив із двох завдань
+    { userId, id, title, completed }
+
+ФУНКЦІЯ isTodo(value) → value є Todo
+    ЯКЩО value не об’єкт АБО value = null
+        ПОВЕРНУТИ хиба
+    userId і id — числа
+    title — рядок
+    completed — true або false
+    ПОВЕРНУТИ істина
+
+ФУНКЦІЯ isTodoList(value) → value є список Todo
+    ЯКЩО value не масив
+        ПОВЕРНУТИ хиба
+    ДЛЯ КОЖНОГО елемента
+        ЯКЩО isTodo(елемент) = хиба
+            ПОВЕРНУТИ хиба
+    ПОВЕРНУТИ істина
+
+ФУНКЦІЯ parseTodos(raw) → ParseResult
+    СПРОБУВАТИ
+        data = JSON.parse(raw) як unknown
+    ЯКЩО текст зламаний
+        ПОВЕРНУТИ { ok: хиба, reason: "це не JSON" }
+    ЯКЩО isTodoList(data) = хиба
+        ПОВЕРНУТИ { ok: хиба, reason: "не та форма" }
+    ПОВЕРНУТИ { ok: істина, todos: data }
+
+ДРУКУВАТИ parseTodos(ЗРАЗОК)
+ДРУКУВАТИ parseTodos('[{"title":"лише заголовок"}]')</pre>
+    <p><a href="lab-04.html">Лабораторна 4</a> · <a href="lab-06.html">Лабораторна 6</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

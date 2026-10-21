@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 7. Модуль зведення користувача — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 7</h1>
+    <div class="rule"></div>
+    <p class="audience">Модуль приймає id користувача, читає <a href="https://jsonplaceholder.typicode.com/">JSONPlaceholder</a> і повертає зведення.</p>
+    <div class="meta-row">
+      <span class="chip ts">TypeScript</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — випишіть ім’я, email, місто і назву компанії. Це рядки для зведення, їх не треба рахувати.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — порахуйте кількість дописів очима і порівняйте довжину поля <code>body</code> у двох сусідніх елементів. Найдовший текст шукатимете в програмі.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — порахуйте, скільки завдань і скільки з них мають <code>completed: true</code>. Випишіть два заголовки, де <code>completed</code> дорівнює <code>false</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/2">/users/2</a> разом із <a href="https://jsonplaceholder.typicode.com/todos?userId=2">/todos?userId=2</a> — інший користувач. Переконайтесь, що ті самі поля на місці, а числа інші.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>З даних, які вже вміє завантажувати <code>loadUser</code>, зберіть одне зведення. Новий запит не вигадуйте: користувач, дописи і завдання приходять готовими типами <code>User</code>, <code>Post</code> і <code>Todo</code>.</p>
+    <p>Створіть тип <code>Summary</code>. Кожне поле — вже пораховане значення, не сирий JSON.</p>
+    <ul>
+      <li><code>name</code>, <code>email</code> — рядки з користувача</li>
+      <li><code>city</code> — рядок з <code>address.city</code></li>
+      <li><code>company</code> — рядок з <code>company.name</code></li>
+      <li><code>posts</code> — скільки дописів у масиві</li>
+      <li><code>todos</code> — скільки завдань у масиві</li>
+      <li><code>completed</code> — скільки з них мають <code>completed: true</code></li>
+      <li><code>doneRatio</code> — <code>completed / todos</code>. Якщо завдань нуль, запишіть <code>0</code></li>
+      <li><code>longest</code> — допис, у якого <code>body</code> найдовший, або значення «допису немає», якщо масив порожній</li>
+      <li><code>openTitles</code> — масив заголовків завдань, де <code>completed</code> дорівнює <code>false</code></li>
+    </ul>
+    <ol>
+      <li>Напишіть <code>summarizeBundle</code>. Вона приймає <code>User</code>, <code>Post[]</code> і <code>Todo[]</code> і повертає <code>Summary</code>. Усередині немає <code>fetch</code> і немає <code>console.log</code>. Експортуйте її, щоб розрахунок можна було перевірити на даних у файлі.</li>
+      <li>Напишіть <code>summarizeUser(id)</code>. Вона викликає <code>loadUser</code>. Якщо завантаження повернуло помилку, поверніть той самий <code>ApiFailure</code>. Якщо завантаження вдалося, передайте користувача, дописи і завдання в <code>summarizeBundle</code>.</li>
+      <li>Створіть тип <code>SummaryResult</code> із двох варіантів: <code>{ ok: true; summary: Summary }</code> і <code>{ ok: false; failure: ApiFailure }</code>. Саме його повертає <code>summarizeUser</code>.</li>
+      <li>У <code>main.ts</code> візьміть id з аргумента. Якщо аргумента немає, візьміть <code>1</code>. Надрукуйте ім’я, email, місто, компанію, кількість дописів, скільки завдань виконано і частку. Якщо <code>longest</code> є, надрукуйте його заголовок і довжину <code>body</code>. Потім надрукуйте кожен відкритий заголовок. Якщо <code>ok</code> дорівнює <code>false</code>, надрукуйте <code>kind</code> і завершіть процес із кодом 1.</li>
+    </ol>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label pseudo">summarize.ts</p>
+    <pre class="code">ТИП Summary
+    name: рядок
+    email: рядок
+    city: рядок
+    company: рядок
+    posts: число
+    todos: число
+    completed: число
+    doneRatio: число
+    longest: Post АБО немає
+    openTitles: список рядків
+
+ТИП SummaryResult =
+    АБО { ok: істина, summary: Summary }
+    АБО { ok: хиба, failure: ApiFailure }
+
+ФУНКЦІЯ longestPost(posts) → Post АБО немає
+    ЯКЩО posts порожній
+        ПОВЕРНУТИ немає
+    лідер = перший допис
+    ДЛЯ КОЖНОГО post З posts
+        ЯКЩО довжина(post.body) &gt; довжина(лідер.body)
+            лідер = post
+    ПОВЕРНУТИ лідер
+
+ФУНКЦІЯ summarizeBundle(user, posts, todos) → Summary
+    виконані = скільки todos мають completed = істина
+    ПОВЕРНУТИ
+        name, email
+        city = user.address.city
+        company = user.company.name
+        posts: кількість(posts)
+        todos: кількість(todos)
+        completed: виконані
+        doneRatio: ЯКЩО завдань 0 ТОДІ 0 ІНАКШЕ виконані / кількість
+        longest: longestPost(posts)
+        openTitles: заголовки, де completed = хиба
+
+ФУНКЦІЯ summarizeUser(id) → SummaryResult
+    завантаження = очікувати loadUser(id)
+    ЯКЩО ok = хиба
+        ПОВЕРНУТИ { ok: хиба, failure }
+    ПОВЕРНУТИ { ok: істина, summary: summarizeBundle(...) }
+
+main:
+    id = аргумент АБО 1
+    результат = очікувати summarizeUser(id)
+    ЯКЩО ok
+        ДРУКУВАТИ ім’я, email, місто, компанію
+        ДРУКУВАТИ кількість дописів
+        ДРУКУВАТИ виконано і всього завдань, частку
+        ЯКЩО longest є
+            ДРУКУВАТИ заголовок і довжину body
+        ДРУКУВАТИ кожен відкритий заголовок
+    ІНАКШЕ
+        ДРУКУВАТИ failure.kind
+        завершити процес із кодом 1</pre>
+    <p><a href="lab-06.html">Лабораторна 6</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

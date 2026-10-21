@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 6. Запит до JSONPlaceholder — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 6</h1>
+    <div class="rule"></div>
+    <p class="audience">За id програма читає користувача, його дописи і завдання з <a href="https://jsonplaceholder.typicode.com/">JSONPlaceholder</a>.</p>
+    <div class="meta-row">
+      <span class="chip ts">TypeScript</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — один об’єкт. Знайдіть шлях до <code>address.city</code> і <code>company.name</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — масив дописів. Порахуйте, скільки їх у відповіді, і перевірте поле <code>userId</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — масив завдань того самого користувача. Порівняйте з дописами: інша адреса, інший набір полів.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/999">/users/999</a> — id, якого немає. Подивіться статус відповіді в браузері: це не об’єкт користувача.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Дані беріть з API <a href="https://jsonplaceholder.typicode.com/">JSONPlaceholder</a>. Окремий ключ і реєстрація не потрібні. Базова адреса одна:</p>
+    <p><code>https://jsonplaceholder.typicode.com</code></p>
+    <p>До неї дописують шлях. Замість одиниці в прикладах поставте id, який передали в програму.</p>
+    <ul>
+      <li><code>/users/</code> і далі id — один користувач</li>
+      <li><code>/posts?userId=</code> і далі id — його дописи</li>
+      <li><code>/todos?userId=</code> і далі id — його завдання</li>
+    </ul>
+    <p>Підключення — це функція <code>fetch</code>. Вона приймає повну адресу і повертає відповідь. Тіло читають через <code>response.json()</code>.</p>
+    <p class="lang-label ts">Як зібрати адресу і викликати API</p>
+    <pre class="code">const base = 'https://jsonplaceholder.typicode.com';
+
+const userUrl = base + '/users/' + id;
+const postsUrl = base + '/posts?userId=' + id;
+const todosUrl = base + '/todos?userId=' + id;
+
+const response = await fetch(userUrl);
+const body: unknown = await response.json();</pre>
+    <p>Типи <code>User</code>, <code>Post</code> і <code>Todo</code> уже є. Новий тип створюйте для відповіді функції, а не замість них.</p>
+    <ol>
+      <li>У <code>src/main.ts</code> візьміть id з аргумента командного рядка. Аргумент — рядок. Перетворіть його на число. Якщо це не додатне ціле, API не викликайте: поверніть помилку <code>bad-id</code>.</li>
+      <li>Напишіть <code>readJson(url)</code>. Вона викликає <code>fetch</code> з повною адресою API. Якщо виклик завершився помилкою, це <code>network</code>. Якщо статус не від 200 до 299, це <code>http</code> разом із цим статусом. Якщо відповідь прийшла, результат <code>response.json()</code> запишіть в <code>unknown</code>.</li>
+      <li>Напишіть <code>parseUser</code>. Вона приймає <code>unknown</code> і перевіряє поля інтерфейса <code>User</code>: <code>id</code>, <code>name</code>, <code>email</code>, потім вкладені <code>address.city</code> і <code>company.name</code>. Решту полів користувача можна не читати.</li>
+      <li>Напишіть <code>parsePosts</code> так само, як <code>isTodoList</code>: на вході <code>unknown</code>, на виході масив <code>Post</code> або причина відмови. Кожен елемент перевіряйте за полями <code>userId</code>, <code>id</code>, <code>title</code>, <code>body</code>. Список завдань перевірте функцією <code>isTodoList</code> з попередньої роботи: їй передайте тіло відповіді, не новий рядок.</li>
+      <li>Створіть тип <code>ApiFailure</code> із чотирьох варіантів: <code>bad-id</code>, <code>network</code>, <code>http</code>, <code>parse</code>. Створіть <code>LoadResult</code>: або <code>{ ok: true, data }</code>, де <code>data</code> містить користувача, дописи і завдання, або <code>{ ok: false, failure }</code>.</li>
+      <li>Функція <code>loadUser(id)</code> робить три запити, перевіряє три тіла і повертає <code>LoadResult</code>. <code>main.ts</code> лише друкує ім’я, місто, компанію, кількість дописів і кількість завдань. Якщо <code>ok</code> дорівнює <code>false</code>, друкує <code>kind</code> помилки і завершує процес із кодом 1.</li>
+    </ol>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label pseudo">client.ts</p>
+    <pre class="code">ТИП ApiFailure =
+    АБО { kind: 'bad-id', raw: рядок }
+    АБО { kind: 'network', message: рядок }
+    АБО { kind: 'http', status: число }
+    АБО { kind: 'parse', reason: рядок }
+
+ТИП UserBundle
+    user: User
+    posts: список Post
+    todos: список Todo
+
+ТИП LoadResult =
+    АБО { ok: істина, data: UserBundle }
+    АБО { ok: хиба, failure: ApiFailure }
+
+ФУНКЦІЯ readJson(url) → успіх з unknown АБО ApiFailure
+    СПРОБУВАТИ
+        відповідь = fetch(url)
+    ЯКЩО fetch завершився помилкою
+        ПОВЕРНУТИ { kind: 'network', message }
+    ЯКЩО статус не 2xx
+        ПОВЕРНУТИ { kind: 'http', status }
+    ПОВЕРНУТИ { ok: істина, value: відповідь.json() як unknown }
+
+ФУНКЦІЯ parseUser(value) → User АБО причина
+    перевірити id, name, email
+    перевірити address.city і company.name
+
+ФУНКЦІЯ parsePosts(value) → список Post АБО причина
+    value є масивом
+    у кожного елемента userId, id, title, body — потрібних типів
+
+ФУНКЦІЯ loadUser(id) → LoadResult
+    userJson = readJson("/users/" + id)
+    postsJson = readJson("/posts?userId=" + id)
+    todosJson = readJson("/todos?userId=" + id)
+    зібрати User, Post[] і Todo[]
+    ЯКЩО якась форма не та
+        ПОВЕРНУТИ { ok: хиба, failure: { kind: 'parse', ... } }
+    ПОВЕРНУТИ { ok: істина, data }
+
+main:
+    рядок = аргумент командного рядка
+    ЯКЩО це не додатне ціле
+        ДРУКУВАТИ bad-id
+        завершити процес із кодом 1
+    результат = очікувати loadUser(число)
+    ЯКЩО ok
+        ДРУКУВАТИ ім’я, місто, компанію
+        ДРУКУВАТИ кількість дописів і завдань
+    ІНАКШЕ
+        ДРУКУВАТИ failure.kind</pre>
+    <p><a href="lab-05.html">Лабораторна 5</a> · <a href="lab-07.html">Лабораторна 7</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 3. Прості типи завдання — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 3</h1>
+    <div class="rule"></div>
+    <p class="audience">Кілька завдань у файлі. Поля ті самі, що у <a href="https://jsonplaceholder.typicode.com/todos">/todos</a>. Мережі ще немає.</p>
+    <div class="meta-row">
+      <span class="chip ts">TypeScript</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — один об’єкт. Випишіть імена полів і який у кожного вигляд значення: число, рядок чи <code>true</code>/<code>false</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/2">/todos/2</a> — друге завдання. Порівняйте з першим: які поля ті самі, що змінилось у <code>completed</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — список завдань одного користувача. Подивіться, що це масив, і що в усіх елементів однаковий <code>userId</code>.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Відкрийте одне завдання: <a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a>. У відповіді об’єкт із чотирма полями. Візьміть цю структуру і в файлі <code>src/todo.ts</code> створіть тип <code>Todo</code>.</p>
+    <ul>
+      <li><code>userId</code> — число, чиє це завдання</li>
+      <li><code>id</code> — число, номер завдання</li>
+      <li><code>title</code> — рядок, заголовок</li>
+      <li><code>completed</code> — <code>true</code> або <code>false</code>, чи завдання вже зроблене</li>
+    </ul>
+    <p>Мережу в цій роботі не викликайте. Створіть у файлі масив <code>items</code> із п’яти об’єктів типу <code>Todo</code>. У частини <code>completed</code> дорівнює <code>true</code>, у частини — <code>false</code>. Усі п’ять мають один і той самий <code>userId</code>.</p>
+    <p>Далі напишіть функції. У кожної вкажіть тип параметра і тип результату.</p>
+    <ol>
+      <li><code>completedCount</code> приймає масив <code>Todo</code> і повертає число: скільки елементів мають <code>completed: true</code>. Якщо масив порожній, функція кидає помилку з текстом <code>немає завдань</code>.</li>
+      <li><code>openTitles</code> повертає масив рядків. У ньому заголовки лише тих завдань, де <code>completed</code> дорівнює <code>false</code>.</li>
+      <li><code>toPair</code> приймає один <code>Todo</code> і повертає кортеж із двох позицій: спочатку <code>id</code>, потім <code>title</code>. Тип кортежа назвіть <code>IdTitle</code>.</li>
+      <li><code>printTodos</code> нічого не повертає. Для кожного завдання друкує <code>id</code>, <code>title</code> і слово <code>виконано</code> або <code>відкрито</code>.</li>
+    </ol>
+    <p>У кінці файлу викличте ці функції на масиві <code>items</code> і подивіться вивід у консолі.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label pseudo">todo.ts</p>
+    <pre class="code">ТИП Todo
+    userId: число
+    id: число
+    title: рядок
+    completed: логічне значення
+
+ТИП IdTitle = кортеж (число, рядок)
+
+КОНСТАНТА items = п’ять Todo одного userId
+
+ФУНКЦІЯ completedCount(items) → число
+    ЯКЩО items порожній
+        ПОМИЛКА "немає завдань"
+    кількість = 0
+    ДЛЯ КОЖНОГО item З items
+        ЯКЩО item.completed
+            кількість = кількість + 1
+    ПОВЕРНУТИ кількість
+
+ФУНКЦІЯ openTitles(items) → список рядків
+    результат = порожній список
+    ДЛЯ КОЖНОГО item З items
+        ЯКЩО item.completed = хиба
+            додати item.title
+    ПОВЕРНУТИ результат
+
+ФУНКЦІЯ toPair(item) → IdTitle
+    ПОВЕРНУТИ (item.id, item.title)
+
+ФУНКЦІЯ printTodos(items) → нічого
+    ДЛЯ КОЖНОГО item З items
+        мітка = item.completed ? "виконано" : "відкрито"
+        ДРУКУВАТИ item.id, item.title, мітка
+
+printTodos(items)
+ДРУКУВАТИ completedCount(items)
+ДРУКУВАТИ openTitles(items)</pre>
+    <p><a href="lab-04.html">Лабораторна 4</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

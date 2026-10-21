@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 4. Користувач і стрічка — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 4</h1>
+    <div class="rule"></div>
+    <p class="audience">Один користувач і стрічка з дописів та завдань. Поля як у <a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> і <a href="https://jsonplaceholder.typicode.com/posts/1">/posts/1</a>.</p>
+    <div class="meta-row">
+      <span class="chip ts">TypeScript</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — об’єкт користувача. Знайдіть, де лежать ім’я, пошта, місто і назва компанії. Місто стоїть усередині <code>address</code>, компанія — усередині <code>company</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts/1">/posts/1</a> — один допис. Випишіть поля і зверніть увагу на <code>userId</code> та текст <code>body</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — одне завдання поруч із дописом. Порівняйте набори полів: у допису є <code>body</code>, у завдання є <code>completed</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1/posts">/users/1/posts</a> і <a href="https://jsonplaceholder.typicode.com/users/1/todos">/users/1/todos</a> — дописи і завдання цього користувача окремими списками. Перевірте, що <code>userId</code> у них збігається з <code>id</code> користувача.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Відкрийте користувача: <a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a>. Об’єкт великий. Для роботи візьміть лише такі поля і створіть за ними інтерфейси у файлі <code>src/feed.ts</code>.</p>
+    <ul>
+      <li><code>Address</code> — всередині лише <code>city</code>, це рядок</li>
+      <li><code>Company</code> — всередині лише <code>name</code>, це рядок</li>
+      <li><code>User</code> — <code>id</code>, <code>name</code>, <code>email</code>, а також <code>address</code> типу <code>Address</code> і <code>company</code> типу <code>Company</code></li>
+    </ul>
+    <p>Відкрийте допис: <a href="https://jsonplaceholder.typicode.com/posts/1">/posts/1</a>. Створіть тип <code>Post</code> з полів відповіді.</p>
+    <ul>
+      <li><code>userId</code> — число</li>
+      <li><code>id</code> — число</li>
+      <li><code>title</code> — рядок</li>
+      <li><code>body</code> — рядок, текст допису</li>
+    </ul>
+    <p>Тип <code>Todo</code> не копіюйте. Імпортуйте його з <code>todo.ts</code>.</p>
+    <p>Стрічка змішує дописи і завдання. Створіть тип <code>FeedItem</code> як об’єднання двох варіантів. Спільне поле назвіть <code>kind</code>.</p>
+    <ul>
+      <li><code>{ kind: 'post'; post: Post }</code> — це допис</li>
+      <li><code>{ kind: 'todo'; todo: Todo }</code> — це завдання</li>
+    </ul>
+    <p>Напишіть функцію <code>describe</code>. Вона приймає <code>FeedItem</code> і повертає рядок. Усередині <code>switch</code> по <code>kind</code>.</p>
+    <ol>
+      <li>У гілці <code>'post'</code> візьміть <code>title</code> допису. Поле <code>completed</code> тут недоступне, бо це не завдання.</li>
+      <li>У гілці <code>'todo'</code> візьміть <code>title</code> і <code>completed</code>. Якщо <code>completed</code> дорівнює <code>true</code>, допишіть <code>виконано</code>, інакше <code>відкрито</code>.</li>
+      <li>У <code>default</code> запишіть <code>const leftover: never = item</code>. Так компілятор нагадає, якщо з’явиться третій <code>kind</code> без своєї гілки.</li>
+    </ol>
+    <p>Створіть одного користувача і масив <code>feed</code> із двох дописів і двох завдань. У всіх чотирьох <code>userId</code> збігається з <code>id</code> користувача. Надрукуйте ім’я, місто, компанію і результат <code>describe</code> для кожного елемента стрічки.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label pseudo">feed.ts</p>
+    <pre class="code">ІМПОРТ типу Todo
+
+ІНТЕРФЕЙС Company
+    name: рядок
+
+ІНТЕРФЕЙС Address
+    city: рядок
+
+ІНТЕРФЕЙС User
+    id: число
+    name: рядок
+    email: рядок
+    address: Address
+    company: Company
+
+ТИП Post
+    userId: число
+    id: число
+    title: рядок
+    body: рядок
+
+ТИП FeedItem =
+    АБО { kind: 'post', post: Post }
+    АБО { kind: 'todo', todo: Todo }
+
+ФУНКЦІЯ describe(item) → рядок
+    ЯКЩО item.kind = 'post'
+        ПОВЕРНУТИ "допис " + item.post.title
+    ЯКЩО item.kind = 'todo'
+        мітка = item.todo.completed ? "виконано" : "відкрито"
+        ПОВЕРНУТИ "завдання " + item.todo.title + " " + мітка
+    ІНАКШЕ
+        leftover має тип never
+        ПОВЕРНУТИ leftover
+
+user = один User
+feed = два 'post' і два 'todo' з тим самим userId
+
+ДРУКУВАТИ user.name, user.address.city, user.company.name
+ДЛЯ КОЖНОГО item З feed
+    ДРУКУВАТИ describe(item)</pre>
+    <p><a href="lab-03.html">Лабораторна 3</a> · <a href="lab-05.html">Лабораторна 5</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>
