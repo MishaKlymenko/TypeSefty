@@ -57,6 +57,13 @@
             <span class="open">Відкрити</span>
           </a>
         </li>
+      </ul>
+      <div class="lang-tabs" role="tablist" aria-label="Мова лабораторних 3–7">
+        <button type="button" role="tab" id="tab-ts" aria-controls="labs-ts" aria-selected="true" data-lang="ts">TypeScript</button>
+        <button type="button" role="tab" id="tab-cs" aria-controls="labs-cs" aria-selected="false" tabindex="-1" data-lang="cs">C#</button>
+        <button type="button" role="tab" id="tab-java" aria-controls="labs-java" aria-selected="false" tabindex="-1" data-lang="java">Java</button>
+      </div>
+      <ul class="catalog-list" id="labs-ts" role="tabpanel" aria-labelledby="tab-ts" data-panel="ts">
         <li>
           <a class="catalog-card" href="lab-03.html">
             <span class="num">03</span>
@@ -92,7 +99,7 @@
             <span class="num">06</span>
             <span>
               <h3>Запит до JSONPlaceholder</h3>
-              <p>Користувач, його дописи і завдання. Помилка мережі, код HTTP і чужа форма мають окремі типи.</p>
+              <p>Користувач, його дописи і завдання. Помилка запиту, код HTTP і чужа форма мають окремі типи.</p>
             </span>
             <span class="open">Відкрити</span>
           </a>
@@ -108,7 +115,154 @@
           </a>
         </li>
       </ul>
+      <ul class="catalog-list" id="labs-cs" role="tabpanel" aria-labelledby="tab-cs" data-panel="cs" hidden>
+        <li>
+          <a class="catalog-card" href="lab-cs-03.html">
+            <span class="num">03</span>
+            <span>
+              <h3>Прості типи завдання</h3>
+              <p>record Todo, bool і кортеж значень. П’ять завдань у файлі, без виклику API.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+        <li>
+          <a class="catalog-card" href="lab-cs-04.html">
+            <span class="num">04</span>
+            <span>
+              <h3>Користувач і стрічка</h3>
+              <p>Вкладені record і закрита ієрархія: допис і завдання як два sealed-нащадки.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+        <li>
+          <a class="catalog-card" href="lab-cs-05.html">
+            <span class="num">05</span>
+            <span>
+              <h3>Перевірка JSON</h3>
+              <p>JsonDocument і ValueKind. Пропущене поле не стає нулем або false.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+        <li>
+          <a class="catalog-card" href="lab-cs-06.html">
+            <span class="num">06</span>
+            <span>
+              <h3>Запит до JSONPlaceholder</h3>
+              <p>Один HttpClient, три шляхи API і окремі записи для помилок запиту.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+        <li>
+          <a class="catalog-card" href="lab-cs-07.html">
+            <span class="num">07</span>
+            <span>
+              <h3>Модуль зведення користувача</h3>
+              <p>Summary з Post? для найдовшого допису. Друк лишається в Program.cs.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+      </ul>
+      <ul class="catalog-list" id="labs-java" role="tabpanel" aria-labelledby="tab-java" data-panel="java" hidden>
+        <li>
+          <a class="catalog-card" href="lab-java-03.html">
+            <span class="num">03</span>
+            <span>
+              <h3>Прості типи завдання</h3>
+              <p>record Todo з boolean і окремий record для пари id та заголовка.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+        <li>
+          <a class="catalog-card" href="lab-java-04.html">
+            <span class="num">04</span>
+            <span>
+              <h3>Користувач і стрічка</h3>
+              <p>sealed interface із permits. Switch без default закриває обидва види запису.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+        <li>
+          <a class="catalog-card" href="lab-java-05.html">
+            <span class="num">05</span>
+            <span>
+              <h3>Перевірка JSON</h3>
+              <p>Jackson JsonNode. Список перевіряють поелементно, не через instanceof List.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+        <li>
+          <a class="catalog-card" href="lab-java-06.html">
+            <span class="num">06</span>
+            <span>
+              <h3>Запит до JSONPlaceholder</h3>
+              <p>java.net.http.HttpClient, перевірювані винятки send і три шляхи API.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+        <li>
+          <a class="catalog-card" href="lab-java-07.html">
+            <span class="num">07</span>
+            <span>
+              <h3>Модуль зведення користувача</h3>
+              <p>Summary з Optional для найдовшого допису. Друк лишається в main.</p>
+            </span>
+            <span class="open">Відкрити</span>
+          </a>
+        </li>
+      </ul>
     </section>
   </main>
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-lang]"));
+      var panels = Array.prototype.slice.call(document.querySelectorAll("[data-panel]"));
+      var names = ["ts", "cs", "java"];
+      var key = "course-lab-lang";
+
+      function show(lang) {
+        if (names.indexOf(lang) === -1) lang = "ts";
+        tabs.forEach(function (tab) {
+          var on = tab.getAttribute("data-lang") === lang;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-panel") !== lang;
+        });
+        try { sessionStorage.setItem(key, lang); } catch (error) { /* приватний режим */ }
+      }
+
+      var fromHash = location.hash.replace("#", "");
+      var saved = "";
+      try { saved = sessionStorage.getItem(key) || ""; } catch (error) { saved = ""; }
+      show(names.indexOf(fromHash) !== -1 ? fromHash : saved);
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () {
+          var lang = tab.getAttribute("data-lang");
+          show(lang);
+          history.replaceState(null, "", "#" + lang);
+        });
+        tab.addEventListener("keydown", function (event) {
+          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+          event.preventDefault();
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = tabs.length - 1;
+          if (next >= tabs.length) next = 0;
+          tabs[next].focus();
+          tabs[next].click();
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

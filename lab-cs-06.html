@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 6. C#. Запит до JSONPlaceholder — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 6. C#</h1>
+    <div class="rule"></div>
+    <p class="audience">За id програма читає користувача, дописи і завдання через <code>HttpClient</code>.</p>
+    <div class="meta-row">
+      <span class="chip cs">C#</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — один об’єкт, шлях до <code>address.city</code> і <code>company.name</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — масив дописів.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — масив завдань.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/999">/users/999</a> — id немає. Запам’ятайте статус: це не об’єкт користувача.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Базова адреса API: <code>https://jsonplaceholder.typicode.com</code>. Ключ не потрібен. У C# клієнт HTTP — це <code>HttpClient</code>. Створіть <b>один</b> екземпляр на весь запуск і покладіть адресу в <code>BaseAddress</code>. Новий <code>HttpClient</code> на кожен запит не створюйте.</p>
+    <p class="lang-label cs">Як зібрати адресу і викликати API</p>
+    <pre class="code">private static readonly HttpClient Api = new()
+{
+    BaseAddress = new Uri("https://jsonplaceholder.typicode.com")
+};
+
+HttpResponseMessage response = await Api.GetAsync("/users/" + id);
+string json = await response.Content.ReadAsStringAsync();</pre>
+    <p>Шляхи від бази:</p>
+    <ul>
+      <li><code>/users/</code> і далі id</li>
+      <li><code>/posts?userId=</code> і далі id</li>
+      <li><code>/todos?userId=</code> і далі id</li>
+    </ul>
+    <ol>
+      <li>У <code>Program.cs</code> візьміть аргумент <code>args</code>. Це рядок. Перетворіть його через <code>int.TryParse</code>. Якщо число не додатне, API не викликайте і поверніть помилку <code>BadId</code>.</li>
+      <li><code>ReadJson</code> має тип <code>async Task&lt;...&gt;</code>. Виклик <code>GetAsync</code>, який завершився винятком <code>HttpRequestException</code>, — це помилка запиту. Статус поза 200–299 — помилка <code>Http</code> із цим кодом. Тіло — рядок, далі той самий розбір, що в попередній роботі.</li>
+      <li>Користувача перевірте через <code>JsonDocument</code>: <code>id</code>, <code>name</code>, <code>email</code>, <code>address</code> як об’єкт із <code>city</code>, <code>company</code> як об’єкт із <code>name</code>. Імена властивостей беріть із JSON, маленькими літерами.</li>
+      <li>Дописи перевірте поелементно: <code>userId</code>, <code>id</code>, <code>title</code>, <code>body</code>. Завдання проженіть уже написаною перевіркою масиву <code>Todo</code>.</li>
+      <li>Помилки зберіть в <code>abstract record ApiFailure</code> і чотири <code>sealed record</code>: <code>BadId</code>, <code>RequestFailed</code>, <code>HttpFailed</code>, <code>ParseFailed</code>. Успіх — окремий <code>sealed record LoadOk</code> із <code>User</code>, <code>List&lt;Post&gt;</code> і <code>List&lt;Todo&gt;</code>.</li>
+      <li><code>LoadUser</code> повертає <code>Task&lt;LoadResult&gt;</code>. <code>Program.cs</code> лише чекає цей метод і друкує ім’я, місто, компанію, кількість дописів і завдань. Для помилки друкує вид запису і завершує процес із кодом 1.</li>
+    </ol>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label cs">Client.cs</p>
+    <pre class="code">ОДИН HttpClient з BaseAddress
+
+ReadJson(path) → рядок АБО ApiFailure
+    СПРОБУВАТИ
+        response = await Api.GetAsync(path)
+    СПІЙМАТИ HttpRequestException
+        ПОВЕРНУТИ RequestFailed
+    ЯКЩО статус не 2xx
+        ПОВЕРНУТИ HttpFailed(статус)
+    ПОВЕРНУТИ тіло як рядок
+
+LoadUser(int id) → Task&lt;LoadResult&gt;
+    userJson = ReadJson("/users/" + id)
+    postsJson = ReadJson("/posts?userId=" + id)
+    todosJson = ReadJson("/todos?userId=" + id)
+    перевірити кожне тіло через JsonDocument
+    ПОВЕРНУТИ LoadOk АБО ParseFailed
+
+Main:
+    int.TryParse(args[0])
+    ЯКЩО не додатне ціле → BadId, код 1
+    результат = await LoadUser(id)</pre>
+    <p><a href="lab-cs-05.html">Лабораторна 5</a> · <a href="lab-cs-07.html">Лабораторна 7</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

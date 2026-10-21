@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 5. C#. Перевірка JSON — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 5. C#</h1>
+    <div class="rule"></div>
+    <p class="audience">Рядок JSON зі списком завдань стає <code>List&lt;Todo&gt;</code>. Розбір через <code>JsonDocument</code>.</p>
+    <div class="meta-row">
+      <span class="chip cs">C#</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — імена в JSON: <code>userId</code>, <code>id</code>, <code>title</code>, <code>completed</code>. У <code>record</code> вони називаються <code>UserId</code>, <code>Id</code>, <code>Title</code>, <code>Completed</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — масив. Скопіюйте два елементи в рядок.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — у елемента є <code>body</code> і немає <code>completed</code>. Такий об’єкт не є <code>Todo</code>.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>У <code>Parse.cs</code> розберіть скопійований рядок. API ще не викликайте.</p>
+    <p><code>JsonSerializer.Deserialize&lt;List&lt;Todo&gt;&gt;</code> саму форму не доводить. Якщо в об’єкті немає <code>completed</code>, властивість стане <code>false</code>. Якщо немає <code>id</code>, властивість стане <code>0</code>. Тому спочатку розберіть текст у <code>JsonDocument</code> і перевірте <code>ValueKind</code> кожного поля.</p>
+    <p>Імена читайте так, як вони написані в JSON: <code>TryGetProperty("userId", ...)</code>.</p>
+    <ol>
+      <li>Результат розбору зробіть ієрархією: <code>abstract record ParseResult</code>, <code>sealed record ParseOk(List&lt;Todo&gt; Todos)</code>, <code>sealed record ParseFail(string Reason)</code>.</li>
+      <li><code>JsonDocument.Parse</code> на зламаному тексті кидає <code>JsonException</code>. Спіймайте його і поверніть <code>ParseFail</code> з причиною <code>це не JSON</code>.</li>
+      <li>Корінь має мати <code>ValueKind.Array</code>. Кожен елемент — <code>Object</code>. <code>userId</code> і <code>id</code> — <code>Number</code>, <code>title</code> — <code>String</code>, <code>completed</code> — <code>True</code> або <code>False</code>.</li>
+      <li>Якщо поля немає або вид інший, поверніть <code>ParseFail</code> з причиною <code>не та форма</code>. Якщо всі елементи пройшли перевірку, зберіть <code>List&lt;Todo&gt;</code> і поверніть <code>ParseOk</code>.</li>
+    </ol>
+    <p>Викличте розбір на скопійованому рядку і на <code>[{"title":"лише заголовок"}]</code>. Другий виклик дає <code>ParseFail</code>, а не <code>Todo</code> з нулями.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label cs">Parse.cs</p>
+    <pre class="code">abstract record ParseResult
+sealed record ParseOk(List&lt;Todo&gt; Todos) : ParseResult
+sealed record ParseFail(string Reason) : ParseResult
+
+ParseTodos(string raw) → ParseResult
+    СПРОБУВАТИ
+        doc = JsonDocument.Parse(raw)
+    СПІЙМАТИ JsonException
+        ПОВЕРНУТИ ParseFail("це не JSON")
+    ЯКЩО корінь не масив
+        ПОВЕРНУТИ ParseFail("не та форма")
+    ДЛЯ КОЖНОГО елемента
+        TryGetProperty("userId") і ValueKind.Number
+        TryGetProperty("id") і ValueKind.Number
+        TryGetProperty("title") і ValueKind.String
+        TryGetProperty("completed") і ValueKind.True або False
+        інакше ПОВЕРНУТИ ParseFail("не та форма")
+        додати new Todo(...)
+    ПОВЕРНУТИ ParseOk(список)</pre>
+    <p><a href="lab-cs-04.html">Лабораторна 4</a> · <a href="lab-cs-06.html">Лабораторна 6</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

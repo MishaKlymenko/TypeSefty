@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 3. Java. Прості типи завдання — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 3. Java</h1>
+    <div class="rule"></div>
+    <p class="audience">Кілька завдань у файлі. Поля ті самі, що у <a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a>. API ще не викликайте.</p>
+    <div class="meta-row">
+      <span class="chip java">Java</span>
+      <span class="chip">Java 21</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — випишіть імена полів: <code>userId</code>, <code>id</code>, <code>title</code>, <code>completed</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/2">/todos/2</a> — <code>completed</code> є <code>true</code> або <code>false</code>. У Java цьому відповідає примітив <code>boolean</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — масив об’єктів з одним <code>userId</code>.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Проєкт на Java 21. У файлі <code>Todo.java</code> створіть <code>record Todo</code>. Імена компонентів напишіть так само, як у JSON, бо далі їх читатиме розбір відповіді.</p>
+    <ul>
+      <li><code>int userId</code></li>
+      <li><code>int id</code></li>
+      <li><code>String title</code></li>
+      <li><code>boolean completed</code> — примітив, не обгортка <code>Boolean</code></li>
+    </ul>
+    <p>Окремого кортежа в Java немає. Пару «номер і заголовок» опишіть другим записом <code>record IdTitle(int id, String title)</code>.</p>
+    <p>Список зберіть як <code>List&lt;Todo&gt;</code> із п’яти елементів. Методи покладіть у клас <code>TodoStats</code> і зробіть їх <code>static</code>.</p>
+    <ol>
+      <li><code>completedCount</code> приймає <code>List&lt;Todo&gt;</code> і повертає <code>int</code>. Порожній список: <code>IllegalArgumentException</code> з текстом <code>немає завдань</code>.</li>
+      <li><code>openTitles</code> повертає <code>List&lt;String&gt;</code> — заголовки, де <code>completed</code> дорівнює <code>false</code>.</li>
+      <li><code>toPair</code> повертає <code>IdTitle</code>.</li>
+      <li><code>printTodos</code> нічого не повертає, тип результату <code>void</code>. Друкує <code>id</code>, <code>title</code> і слово <code>виконано</code> або <code>відкрито</code>.</li>
+    </ol>
+    <p>Викличте методи з <code>main</code> і подивіться вивід.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label java">Todo.java</p>
+    <pre class="code">record Todo(int userId, int id, String title, boolean completed) {}
+record IdTitle(int id, String title) {}
+
+completedCount(List&lt;Todo&gt; items) → int
+    ЯКЩО items.isEmpty()
+        ВИНЯТОК IllegalArgumentException "немає завдань"
+    порахувати, де completed() = true
+
+openTitles(items) → List&lt;String&gt;
+    заголовки, де completed() = false
+
+toPair(Todo item) → IdTitle
+    ПОВЕРНУТИ new IdTitle(item.id(), item.title())
+
+printTodos(items) → void
+    ДЛЯ КОЖНОГО item
+        мітка = item.completed() ? "виконано" : "відкрито"
+        ДРУКУВАТИ item.id(), item.title(), мітка</pre>
+    <p><a href="lab-java-04.html">Лабораторна 4</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

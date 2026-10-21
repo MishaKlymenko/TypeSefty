@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 4. C#. Користувач і стрічка — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 4. C#</h1>
+    <div class="rule"></div>
+    <p class="audience">Один користувач і стрічка з дописів та завдань. Записи <code>record</code>, ієрархія <code>sealed</code>.</p>
+    <div class="meta-row">
+      <span class="chip cs">C#</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — знайдіть <code>address.city</code> і <code>company.name</code>. Це вкладені об’єкти, у C# для них будуть окремі <code>record</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts/1">/posts/1</a> — поля допису, зокрема <code>body</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — поля завдання, зокрема <code>completed</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1/posts">/users/1/posts</a> і <a href="https://jsonplaceholder.typicode.com/users/1/todos">/users/1/todos</a> — <code>userId</code> збігається з <code>id</code> користувача.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>У <code>Feed.cs</code> створіть записи за частиною відповіді. Решту полів користувача не копіюйте.</p>
+    <ul>
+      <li><code>record Address(string City)</code></li>
+      <li><code>record Company(string Name)</code></li>
+      <li><code>record User(int Id, string Name, string Email, Address Address, Company Company)</code></li>
+      <li><code>record Post(int UserId, int Id, string Title, string Body)</code></li>
+    </ul>
+    <p><code>Todo</code> візьміть із попереднього файлу.</p>
+    <p>Допис і завдання — різні типи. Спільного запису з полем <code>Kind</code> і двома необов’язковими властивостями не робіть: тоді в одному об’єкті можна випадково заповнити обидва. Зробіть закриту ієрархію.</p>
+    <ul>
+      <li><code>abstract record FeedItem</code></li>
+      <li><code>sealed record PostItem(Post Post) : FeedItem</code></li>
+      <li><code>sealed record TodoItem(Todo Todo) : FeedItem</code></li>
+    </ul>
+    <p>Метод <code>Describe</code> приймає <code>FeedItem</code> і повертає <code>string</code>. У <code>switch</code> по типу:</p>
+    <ol>
+      <li>Гілка <code>PostItem</code> читає <code>Title</code> допису.</li>
+      <li>Гілка <code>TodoItem</code> читає <code>Title</code> і <code>Completed</code>. Для <code>true</code> допишіть <code>виконано</code>, для <code>false</code> — <code>відкрито</code>.</li>
+      <li>Гілка <code>_</code> кидає <code>InvalidOperationException</code>. Компілятор C# не вимагає гілку для кожного нащадка <code>record</code>, тому цю гілку пишуть явно.</li>
+    </ol>
+    <p>Створіть одного <code>User</code> і список <code>List&lt;FeedItem&gt;</code> із двох <code>PostItem</code> і двох <code>TodoItem</code>. <code>UserId</code> збігається з <code>Id</code> користувача. Надрукуйте ім’я, <code>Address.City</code>, <code>Company.Name</code> і текст <code>Describe</code>.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label cs">Feed.cs</p>
+    <pre class="code">abstract record FeedItem
+sealed record PostItem(Post Post) : FeedItem
+sealed record TodoItem(Todo Todo) : FeedItem
+
+Describe(FeedItem item) → string
+    switch (item)
+        PostItem p → "допис " + p.Post.Title
+        TodoItem t → "завдання " + t.Todo.Title + мітка Completed
+        _          → ВИНЯТОК InvalidOperationException
+
+ДРУКУВАТИ user.Name, user.Address.City, user.Company.Name
+ДЛЯ КОЖНОГО item З feed
+    ДРУКУВАТИ Describe(item)</pre>
+    <p><a href="lab-cs-03.html">Лабораторна 3</a> · <a href="lab-cs-05.html">Лабораторна 5</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

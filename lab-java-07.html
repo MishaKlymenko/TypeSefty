@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 7. Java. Модуль зведення — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 7. Java</h1>
+    <div class="rule"></div>
+    <p class="audience">Модуль приймає id, читає JSONPlaceholder через вже написаний <code>loadUser</code> і повертає зведення.</p>
+    <div class="meta-row">
+      <span class="chip java">Java</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — випишіть ім’я, email, місто і компанію.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — порахуйте дописи і порівняйте довжину <code>body</code> у двох елементів.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — скільки завдань мають <code>completed: true</code>, і два заголовки з <code>false</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/2">/users/2</a> і <a href="https://jsonplaceholder.typicode.com/todos?userId=2">/todos?userId=2</a> — ті самі поля, інші числа.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>У <code>Summary.java</code> створіть <code>record Summary</code>. Поля — уже пораховані значення. У цьому класі немає <code>System.out</code> і немає <code>HttpClient</code>.</p>
+    <ul>
+      <li><code>name</code>, <code>email</code>, <code>city</code>, <code>company</code> — <code>String</code></li>
+      <li><code>posts</code>, <code>todos</code>, <code>completed</code> — <code>int</code></li>
+      <li><code>doneRatio</code> — <code>double</code>. Якщо завдань нуль, запишіть <code>0</code></li>
+      <li><code>longest</code> — <code>Optional&lt;Post&gt;</code>. Порожній <code>Optional</code> означає, що дописів немає. <code>null</code> у це поле не кладіть</li>
+      <li><code>openTitles</code> — <code>List&lt;String&gt;</code></li>
+    </ul>
+    <ol>
+      <li><code>summarizeBundle</code> приймає <code>User</code>, <code>List&lt;Post&gt;</code> і <code>List&lt;Todo&gt;</code> і повертає <code>Summary</code>. Найдовший допис шукайте за <code>body().length()</code>. Порожній список дописів дає <code>Optional.empty()</code>.</li>
+      <li><code>summarizeUser</code> викликає <code>loadUser</code>. Якщо прийшов <code>ApiFailure</code>, поверніть його далі тим самим записом.</li>
+      <li><code>SummaryResult</code> — <code>sealed interface</code> із двома записами: успіх із <code>Summary</code> і невдача з <code>ApiFailure</code>.</li>
+      <li><code>main</code> бере id з аргумента. Якщо аргумента немає, id дорівнює <code>1</code>. Друкує зведення. Для <code>longest</code> викличте <code>ifPresent</code>: усередині надрукуйте заголовок і довжину <code>body</code>. Помилку завершуйте кодом 1.</li>
+    </ol>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label java">Summary.java</p>
+    <pre class="code">record Summary(
+    String name, String email, String city, String company,
+    int posts, int todos, int completed, double doneRatio,
+    Optional&lt;Post&gt; longest, List&lt;String&gt; openTitles) {}
+
+summarizeBundle(user, posts, todos) → Summary
+    виконані = скільки completed() = true
+    doneRatio = todos.isEmpty() ? 0 : виконані / (double) todos.size()
+    longest = порожній список ? Optional.empty() : Optional.of(найдовший)
+    openTitles = заголовки, де completed() = false
+
+summarizeUser(int id) → SummaryResult
+    завантаження = loadUser(id)
+    ЯКЩО це ApiFailure
+        ПОВЕРНУТИ невдачу
+    ПОВЕРНУТИ успіх із summarizeBundle(...)
+
+main:
+    id = аргумент АБО 1
+    summary.longest().ifPresent(post → ДРУКУВАТИ title і body().length())</pre>
+    <p><a href="lab-java-06.html">Лабораторна 6</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

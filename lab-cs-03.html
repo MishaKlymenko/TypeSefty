@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 3. C#. Прості типи завдання — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 3. C#</h1>
+    <div class="rule"></div>
+    <p class="audience">Кілька завдань у файлі. Поля ті самі, що у <a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a>. API ще не викликайте.</p>
+    <div class="meta-row">
+      <span class="chip cs">C#</span>
+      <span class="chip">.NET 8</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — випишіть імена полів. У JSON вони з маленької літери: <code>userId</code>, <code>id</code>, <code>title</code>, <code>completed</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/2">/todos/2</a> — порівняйте <code>completed</code>. Це JSON-значення <code>true</code> або <code>false</code>, у C# йому відповідає <code>bool</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — масив об’єктів з одним і тим самим <code>userId</code>.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Створіть консольний проєкт <code>dotnet new console</code>. У <code>.csproj</code> увімкніть <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>. Тоді тип <code>string</code> не приймає <code>null</code>, доки ви самі не напишете <code>string?</code>.</p>
+    <p>У файлі <code>Todo.cs</code> створіть <code>record Todo</code>. Властивості називайте у стилі C#, типи візьміть зі значень API.</p>
+    <ul>
+      <li><code>UserId</code> — <code>int</code></li>
+      <li><code>Id</code> — <code>int</code></li>
+      <li><code>Title</code> — <code>string</code>, без знака питання</li>
+      <li><code>Completed</code> — <code>bool</code>, не обгортка <code>bool?</code></li>
+    </ul>
+    <p>Створіть <code>List&lt;Todo&gt;</code> із п’яти записів. У частини <code>Completed</code> дорівнює <code>true</code>. У всіх один <code>UserId</code>.</p>
+    <p>Пару «номер і заголовок» у C# записують кортежем значень. Окремий клас для двох полів не створюйте. Тип результату: <code>(int Id, string Title)</code>.</p>
+    <ol>
+      <li><code>CompletedCount</code> приймає <code>IReadOnlyList&lt;Todo&gt;</code> і повертає <code>int</code>. Порожній список: виняток <code>InvalidOperationException</code> з текстом <code>немає завдань</code>.</li>
+      <li><code>OpenTitles</code> повертає <code>List&lt;string&gt;</code> — заголовки, де <code>Completed</code> дорівнює <code>false</code>.</li>
+      <li><code>ToPair</code> повертає <code>(int Id, string Title)</code>.</li>
+      <li><code>PrintTodos</code> має тип результату <code>void</code>. Друкує <code>Id</code>, <code>Title</code> і слово <code>виконано</code> або <code>відкрито</code>.</li>
+    </ol>
+    <p>Викличте методи з <code>Program.cs</code> і подивіться вивід.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label cs">Todo.cs</p>
+    <pre class="code">record Todo(int UserId, int Id, string Title, bool Completed)
+
+список items = п’ять Todo
+
+CompletedCount(IReadOnlyList&lt;Todo&gt; items) → int
+    ЯКЩО items.Count = 0
+        ВИНЯТОК InvalidOperationException "немає завдань"
+    порахувати, де Completed = true
+
+OpenTitles(items) → List&lt;string&gt;
+    заголовки, де Completed = false
+
+ToPair(Todo item) → (int Id, string Title)
+    ПОВЕРНУТИ (item.Id, item.Title)
+
+PrintTodos(items) → void
+    ДЛЯ КОЖНОГО item
+        мітка = item.Completed ? "виконано" : "відкрито"
+        ДРУКУВАТИ item.Id, item.Title, мітка</pre>
+    <p><a href="lab-cs-04.html">Лабораторна 4</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

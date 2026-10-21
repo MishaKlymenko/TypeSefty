@@ -116,6 +116,26 @@ h1 {
   color: var(--faint);
 }
 
+.lang-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.15rem 0 0.85rem;
+}
+
+.lang-tabs button {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.lang-tabs button[aria-selected="true"] {
+  border-color: var(--brass);
+  color: var(--brass);
+  background: var(--brass-dim);
+}
+
 .catalog-list {
   list-style: none;
   margin: 0;
@@ -123,6 +143,10 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.catalog-list[hidden] {
+  display: none;
 }
 
 .catalog-card {

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 7. C#. Модуль зведення — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 7. C#</h1>
+    <div class="rule"></div>
+    <p class="audience">Модуль приймає id, читає JSONPlaceholder через вже написаний <code>LoadUser</code> і повертає зведення.</p>
+    <div class="meta-row">
+      <span class="chip cs">C#</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — випишіть ім’я, email, місто і компанію.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — порахуйте дописи і порівняйте довжину <code>body</code> у двох елементів.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — скільки завдань мають <code>completed: true</code>, і два заголовки з <code>false</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/2">/users/2</a> і <a href="https://jsonplaceholder.typicode.com/todos?userId=2">/todos?userId=2</a> — ті самі поля, інші числа.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>У <code>Summarize.cs</code> створіть <code>record Summary</code>. Поля — уже пораховані значення. Друку в цьому файлі немає, <code>HttpClient</code> теж немає.</p>
+    <ul>
+      <li><code>Name</code>, <code>Email</code>, <code>City</code>, <code>Company</code> — <code>string</code></li>
+      <li><code>Posts</code>, <code>Todos</code>, <code>Completed</code> — <code>int</code></li>
+      <li><code>DoneRatio</code> — <code>double</code>. Якщо завдань нуль, запишіть <code>0</code></li>
+      <li><code>Longest</code> — <code>Post?</code>. Знак питання тут доречний: дописів може не бути, і це не порожній рядок замість допису</li>
+      <li><code>OpenTitles</code> — <code>IReadOnlyList&lt;string&gt;</code></li>
+    </ul>
+    <ol>
+      <li><code>SummarizeBundle</code> — звичайний метод, не <code>async</code>. Приймає <code>User</code>, <code>IReadOnlyList&lt;Post&gt;</code> і <code>IReadOnlyList&lt;Todo&gt;</code>, повертає <code>Summary</code>. Найдовший допис шукайте за <code>Body.Length</code>.</li>
+      <li><code>SummarizeUser</code> має тип <code>async Task&lt;SummaryResult&gt;</code>. Викликає <code>LoadUser</code>. Якщо прийшов <code>ApiFailure</code>, поверніть його далі тим самим записом.</li>
+      <li><code>SummaryResult</code> — <code>abstract record</code> із двома <code>sealed</code>: успіх із <code>Summary</code> і невдача з <code>ApiFailure</code>.</li>
+      <li><code>Program.cs</code> бере id з аргумента. Якщо аргумента немає, id дорівнює <code>1</code>. Друкує зведення. Для <code>Longest</code> спочатку перевірте <code>is not null</code>, потім друкуйте заголовок і <code>Body.Length</code>. Помилку завершуйте кодом 1.</li>
+    </ol>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label cs">Summarize.cs</p>
+    <pre class="code">record Summary(
+    string Name, string Email, string City, string Company,
+    int Posts, int Todos, int Completed, double DoneRatio,
+    Post? Longest, IReadOnlyList&lt;string&gt; OpenTitles)
+
+SummarizeBundle(user, posts, todos) → Summary
+    виконані = скільки Completed = true
+    DoneRatio = todos.Count = 0 ? 0 : виконані / (double) todos.Count
+    Longest = допис із найбільшим Body.Length або null
+    OpenTitles = заголовки, де Completed = false
+
+SummarizeUser(int id) → Task&lt;SummaryResult&gt;
+    завантаження = await LoadUser(id)
+    ЯКЩО це ApiFailure
+        ПОВЕРНУТИ невдачу
+    ПОВЕРНУТИ успіх із SummarizeBundle(...)
+
+Program:
+    id = аргумент АБО 1
+    ЯКЩО Longest is not null
+        ДРУКУВАТИ Title і Body.Length</pre>
+    <p><a href="lab-cs-06.html">Лабораторна 6</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

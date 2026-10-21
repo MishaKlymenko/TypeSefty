@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 6. Java. Запит до JSONPlaceholder — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 6. Java</h1>
+    <div class="rule"></div>
+    <p class="audience">За id програма читає користувача, дописи і завдання через <code>java.net.http.HttpClient</code>.</p>
+    <div class="meta-row">
+      <span class="chip java">Java</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — один об’єкт, шлях до <code>address.city</code> і <code>company.name</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — масив дописів.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — масив завдань.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/999">/users/999</a> — id немає. Запам’ятайте статус: це не об’єкт користувача.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Базова адреса API: <code>https://jsonplaceholder.typicode.com</code>. Ключ не потрібен. Клієнт беріть із <code>java.net.http</code>, не зі сторонньої бібліотеки HTTP. JSON як і раніше читає Jackson.</p>
+    <p class="lang-label java">Як зібрати адресу і викликати API</p>
+    <pre class="code">HttpClient api = HttpClient.newHttpClient();
+HttpRequest request = HttpRequest.newBuilder(
+    URI.create("https://jsonplaceholder.typicode.com/users/" + id)
+).GET().build();
+HttpResponse&lt;String&gt; response = api.send(request, BodyHandlers.ofString());
+String json = response.body();</pre>
+    <p>Шляхи від бази:</p>
+    <ul>
+      <li><code>/users/</code> і далі id</li>
+      <li><code>/posts?userId=</code> і далі id</li>
+      <li><code>/todos?userId=</code> і далі id</li>
+    </ul>
+    <ol>
+      <li>У <code>main</code> візьміть <code>args[0]</code>. Перетворіть рядок на <code>int</code> через <code>Integer.parseInt</code>. <code>NumberFormatException</code> і число, яке не більше за нуль, — це помилка <code>BadId</code>. API тоді не викликайте.</li>
+      <li>Метод <code>send</code> оголошує два перевірювані винятки: <code>IOException</code> і <code>InterruptedException</code>. Обидва спіймайте. Для <code>InterruptedException</code> перед поверненням помилки викличте <code>Thread.currentThread().interrupt()</code>. Статус поза 200–299 — помилка <code>Http</code> із <code>statusCode()</code>.</li>
+      <li>Тіло — рядок. Передайте його в <code>readTree</code>. Користувача перевірте як об’єкт: <code>id</code>, <code>name</code>, <code>email</code>, об’єкт <code>address</code> з текстовим <code>city</code>, об’єкт <code>company</code> з текстовим <code>name</code>.</li>
+      <li>Дописи перевірте поелементно. Завдання проженіть перевіркою з попередньої роботи. Запис <code>instanceof List&lt;Todo&gt;</code> тут не використовуйте.</li>
+      <li>Помилки зберіть у <code>sealed interface ApiFailure</code>. Чотири записи: <code>BadId</code>, <code>RequestFailed</code>, <code>HttpFailed</code>, <code>ParseFailed</code>. Успіх — <code>record LoadOk(User user, List&lt;Post&gt; posts, List&lt;Todo&gt; todos)</code>.</li>
+      <li><code>loadUser</code> повертає <code>LoadResult</code>. <code>main</code> друкує ім’я, місто, компанію, кількість дописів і завдань. Для помилки друкує вид запису і завершує процес із кодом 1.</li>
+    </ol>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label java">Client.java</p>
+    <pre class="code">HttpClient api = HttpClient.newHttpClient()
+
+readJson(String url) → рядок АБО ApiFailure
+    СПРОБУВАТИ
+        response = api.send(запит GET, BodyHandlers.ofString())
+    СПІЙМАТИ IOException
+        ПОВЕРНУТИ RequestFailed
+    СПІЙМАТИ InterruptedException
+        Thread.currentThread().interrupt()
+        ПОВЕРНУТИ RequestFailed
+    ЯКЩО statusCode() не в діапазоні 200–299
+        ПОВЕРНУТИ HttpFailed(statusCode())
+    ПОВЕРНУТИ response.body()
+
+loadUser(int id) → LoadResult
+    три адреси: /users/{id}, /posts?userId={id}, /todos?userId={id}
+    кожне тіло → readTree і перевірка полів
+    ПОВЕРНУТИ LoadOk АБО ParseFailed</pre>
+    <p><a href="lab-java-05.html">Лабораторна 5</a> · <a href="lab-java-07.html">Лабораторна 7</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

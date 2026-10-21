@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 5. Java. Перевірка JSON — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 5. Java</h1>
+    <div class="rule"></div>
+    <p class="audience">Рядок JSON зі списком завдань стає <code>List&lt;Todo&gt;</code>. Розбір через Jackson <code>JsonNode</code>.</p>
+    <div class="meta-row">
+      <span class="chip java">Java</span>
+      <span class="chip">Java 21</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — чотири поля і вигляд кожного значення.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos?userId=1">/todos?userId=1</a> — масив. Скопіюйте два елементи в рядок.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts?userId=1">/posts?userId=1</a> — у елемента є <code>body</code> і немає <code>completed</code>.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>У стандартній бібліотеці Java немає розбору JSON. Підключіть Jackson, артефакт <code>com.fasterxml.jackson.core:jackson-databind</code>. У коді використовуйте <code>ObjectMapper</code> і <code>JsonNode</code>.</p>
+    <p><code>mapper.readValue(рядок, new TypeReference&lt;List&lt;Todo&gt;&gt;() {})</code> форму не доводить. Пропущене <code>completed</code> стане <code>false</code>, пропущене <code>id</code> стане <code>0</code>. Спочатку викличте <code>readTree</code> і перевірте кожне поле через <code>JsonNode</code>.</p>
+    <p>Запис <code>instanceof List&lt;Todo&gt;</code> тип елементів не бачить: після компіляції від параметра <code>Todo</code> в цьому списку нічого не лишається. Кожен елемент масиву перевіряйте окремо.</p>
+    <ol>
+      <li>Результат зробіть закритим типом: <code>sealed interface ParseResult permits ParseOk, ParseFail</code>. <code>record ParseOk(List&lt;Todo&gt; todos)</code> і <code>record ParseFail(String reason)</code>.</li>
+      <li><code>readTree</code> на зламаному тексті кидає <code>JsonProcessingException</code>. Це перевірюваний виняток: його треба спіймати і повернути <code>ParseFail</code> з причиною <code>це не JSON</code>.</li>
+      <li>Корінь має відповідати <code>isArray()</code>. Елемент — <code>isObject()</code>. <code>userId</code> і <code>id</code> — <code>isNumber()</code>, <code>title</code> — <code>isTextual()</code>, <code>completed</code> — <code>isBoolean()</code>.</li>
+      <li>Якщо поля немає або вид інший, поверніть <code>ParseFail</code> з причиною <code>не та форма</code>. Якщо всі елементи пройшли, зберіть <code>List&lt;Todo&gt;</code> і поверніть <code>ParseOk</code>.</li>
+    </ol>
+    <p>Викличте розбір на скопійованому рядку і на <code>[{"title":"лише заголовок"}]</code>.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label java">ParseTodos.java</p>
+    <pre class="code">sealed interface ParseResult permits ParseOk, ParseFail {}
+record ParseOk(List&lt;Todo&gt; todos) implements ParseResult {}
+record ParseFail(String reason) implements ParseResult {}
+
+parseTodos(String raw) → ParseResult
+    СПРОБУВАТИ
+        node = mapper.readTree(raw)
+    СПІЙМАТИ JsonProcessingException
+        ПОВЕРНУТИ new ParseFail("це не JSON")
+    ЯКЩО node.isArray() = хиба
+        ПОВЕРНУТИ new ParseFail("не та форма")
+    ДЛЯ КОЖНОГО елемента
+        userId.isNumber(), id.isNumber()
+        title.isTextual()
+        completed.isBoolean()
+        інакше ПОВЕРНУТИ new ParseFail("не та форма")
+        додати new Todo(...)
+    ПОВЕРНУТИ new ParseOk(список)</pre>
+    <p><a href="lab-java-04.html">Лабораторна 4</a> · <a href="lab-java-06.html">Лабораторна 6</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота 4. Java. Користувач і стрічка — Типізовані мови програмування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,560;7..72,650&family=Source+Sans+3:wght@400;560;680&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+  <main class="wrap doc">
+    <div class="doc-head">
+      <p class="uni">ФІТ · УЖНУ</p>
+      <a href="index.html">До курсу</a>
+    </div>
+    <h1>Лабораторна робота 4. Java</h1>
+    <div class="rule"></div>
+    <p class="audience">Один користувач і стрічка з дописів та завдань. Записи <code>record</code> і закритий <code>sealed</code>-тип.</p>
+    <div class="meta-row">
+      <span class="chip java">Java</span>
+      <span class="chip">Java 21</span>
+    </div>
+
+    <h2>Дослідіть в API</h2>
+    <ul>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1">/users/1</a> — знайдіть <code>address.city</code> і <code>company.name</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/posts/1">/posts/1</a> — поля допису, зокрема <code>body</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/todos/1">/todos/1</a> — поля завдання, зокрема <code>completed</code>.</li>
+      <li><a href="https://jsonplaceholder.typicode.com/users/1/posts">/users/1/posts</a> і <a href="https://jsonplaceholder.typicode.com/users/1/todos">/users/1/todos</a> — <code>userId</code> збігається з <code>id</code> користувача.</li>
+    </ul>
+
+    <h2>Завдання</h2>
+    <p>Створіть записи за частиною відповіді. Імена компонентів збігаються з іменами в JSON.</p>
+    <ul>
+      <li><code>record Address(String city)</code></li>
+      <li><code>record Company(String name)</code></li>
+      <li><code>record User(int id, String name, String email, Address address, Company company)</code></li>
+      <li><code>record Post(int userId, int id, String title, String body)</code></li>
+    </ul>
+    <p><code>Todo</code> візьміть із попереднього файлу.</p>
+    <p>Допис і завдання об’єднайте закритим типом. Список дозволених видів пишуть у <code>permits</code>. Інший клас цей інтерфейс реалізувати не зможе.</p>
+    <ul>
+      <li><code>sealed interface FeedItem permits PostItem, TodoItem</code></li>
+      <li><code>record PostItem(Post post) implements FeedItem</code></li>
+      <li><code>record TodoItem(Todo todo) implements FeedItem</code></li>
+    </ul>
+    <p>Метод <code>describe</code> приймає <code>FeedItem</code> і повертає <code>String</code>. У Java 21 <code>switch</code> по <code>sealed</code>-типу перевіряє повноту гілок.</p>
+    <ol>
+      <li>Гілка <code>case PostItem p</code> читає <code>p.post().title()</code>.</li>
+      <li>Гілка <code>case TodoItem t</code> читає заголовок і <code>completed()</code>. Для <code>true</code> допишіть <code>виконано</code>, для <code>false</code> — <code>відкрито</code>.</li>
+      <li>Гілку <code>default</code> не пишіть. Якщо в <code>permits</code> з’явиться третій тип без свого <code>case</code>, компілятор зупинить збірку.</li>
+    </ol>
+    <p>Створіть одного <code>User</code> і <code>List&lt;FeedItem&gt;</code> із двох <code>PostItem</code> і двох <code>TodoItem</code>. Надрукуйте ім’я, місто, компанію і текст <code>describe</code>.</p>
+
+    <h2>Псевдокод</h2>
+    <p class="lang-label java">FeedItem.java</p>
+    <pre class="code">sealed interface FeedItem permits PostItem, TodoItem {}
+record PostItem(Post post) implements FeedItem {}
+record TodoItem(Todo todo) implements FeedItem {}
+
+describe(FeedItem item) → String
+    switch (item)
+        case PostItem p → "допис " + p.post().title()
+        case TodoItem t → "завдання " + t.todo().title() + мітка
+
+ДРУКУВАТИ user.name(), user.address().city(), user.company().name()
+ДЛЯ КОЖНОГО item З feed
+    ДРУКУВАТИ describe(item)</pre>
+    <p><a href="lab-java-03.html">Лабораторна 3</a> · <a href="lab-java-05.html">Лабораторна 5</a> · <a href="index.html">До курсу</a></p>
+  </main>
+</body>
+</html>
